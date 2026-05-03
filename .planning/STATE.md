@@ -26,30 +26,30 @@ See: .planning/PROJECT.md (updated 2026-05-02)
 ## Current Position
 
 Phase: 2
-Plan: 3 of 4 complete
-Status: Executing
-Last activity: 2026-05-03 -- Completed 02-03-PLAN.md (PTY spawn chain audit)
+Plan: 4 of 4 complete
+Status: Phase 2 Complete
+Last activity: 2026-05-03 -- Completed 02-04-PLAN.md (File handler audit + T1 coverage matrix)
 
-Progress: [██████████████░░░░░░] 70%
+Progress: [████████████████████] 100%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 7
+- Total plans completed: 8
 - Average duration: 4min
-- Total execution time: 0.28 hours
+- Total execution time: 0.35 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | Phase 01 | 2 | 8min | 4min |
-| Phase 02 | 3 | 9min | 3min |
+| Phase 02 | 4 | 15min | 4min |
 
 **Recent Trend:**
 
-- Last 5 plans: 2min, 6min, 3min, 3min, 3min
+- Last 5 plans: 6min, 3min, 3min, 3min, 6min
 - Trend: stable
 
 *Updated after each plan completion*
@@ -58,6 +58,7 @@ Progress: [██████████████░░░░░░] 70%
 | Phase 02 P01 | 3min | 1 tasks | 1 files |
 | Phase 02 P02 | 3min | 1 tasks | 1 files |
 | Phase 02 P03 | 3min | 1 tasks | 1 files |
+| Phase 02 P04 | 6min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -84,6 +85,10 @@ Recent decisions affecting current work:
 - [Phase 02 P03]: dangerousMode escalated from HIGH to CRITICAL -- combined with pty:write enables unrestricted AI-assisted code execution
 - [Phase 02 P03]: .clave supply-chain attack rated CRITICAL -- malicious workspace files auto-execute commands via ToolbarTerminalPopover (requires 2 user interactions)
 - [Phase 02 P03]: pty:write keystroke injection rated HIGH (1.5x) -- session IDs obtainable via pty:list, no ownership verification
+- [Phase 02 P04]: clave:read-image identified as most powerful exfiltration channel -- reads any file as binary, returns base64, no JSON.parse constraint
+- [Phase 02 P04]: validatePath() bypass confirmed via renderer-controlled rootCwd='/' -- contrasted with effective assertInsideProjectsRoot() using hardcoded root
+- [Phase 02 P04]: app:set-icon is the only T1 channel (1/24) with effective allowlist validation
+- [Phase 02 P04]: T1 coverage matrix complete -- 24/24 T1 handlers traced end-to-end across Phase 2 (IPC-04 satisfied)
 
 ### Pending Todos
 
@@ -105,6 +110,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-05-03T05:58:50Z
-Stopped at: Completed 02-03-PLAN.md (PTY spawn chain audit)
+Last session: 2026-05-03T06:08:00Z
+Stopped at: Completed 02-04-PLAN.md (File handler audit + T1 coverage matrix) -- Phase 02 complete
 Resume file: None

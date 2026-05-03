@@ -12,14 +12,14 @@ Requirements for the complete security audit. Each maps to roadmap phases.
 - [x] **IPC-01**: All IPC channels enumerated and tiered by privilege level (T1: process spawn/file system/remote exec, T2: data read/config, T3: UI state)
 - [x] **IPC-02**: Sandbox impact documented — how `sandbox: false` amplifies severity of every renderer-side finding
 - [x] **IPC-03**: Sender origin verification assessed — whether any handler validates `event.sender` against known `webContents.id`
-- [ ] **IPC-04**: Every T1 handler traced end-to-end from renderer call site through preload to privileged main-process operation
+- [x] **IPC-04**: Every T1 handler traced end-to-end from renderer call site through preload to privileged main-process operation
 
 ### Critical RCE Vectors
 
 - [x] **RCE-01**: `shell.openExternal` audit — URL scheme validation, exploit chain from terminal link → renderer → system browser with arbitrary protocol
 - [x] **RCE-02**: SSH command injection audit — `cd ${cwd}` string interpolation, `ssh:exec` arbitrary command passthrough, `privateKeyPath` traversal
 - [x] **RCE-03**: PTY spawn chain audit — `initialCommand` injection, `dangerousMode` flag behavior, CWD validation from renderer
-- [ ] **RCE-04**: Clave file handler audit — `clave:read-file`, `clave:write-file`, `clave:read-image` accepting absolute paths bypassing `validatePath()`
+- [x] **RCE-04**: Clave file handler audit — `clave:read-file`, `clave:write-file`, `clave:read-image` accepting absolute paths bypassing `validatePath()`
 
 ### Data Exposure & Network
 
@@ -83,11 +83,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | IPC-01 | Phase 1: Foundation | Complete |
 | IPC-02 | Phase 1: Foundation | Complete |
 | IPC-03 | Phase 1: Foundation | Complete |
-| IPC-04 | Phase 2: Critical RCE Vectors | Pending |
+| IPC-04 | Phase 2: Critical RCE Vectors | Complete |
 | RCE-01 | Phase 2: Critical RCE Vectors | Complete |
 | RCE-02 | Phase 2: Critical RCE Vectors | Complete |
 | RCE-03 | Phase 2: Critical RCE Vectors | Complete |
-| RCE-04 | Phase 2: Critical RCE Vectors | Pending |
+| RCE-04 | Phase 2: Critical RCE Vectors | Complete |
 | NET-01 | Phase 3: Data Exposure & Network | Pending |
 | NET-02 | Phase 3: Data Exposure & Network | Pending |
 | NET-03 | Phase 3: Data Exposure & Network | Pending |
@@ -109,4 +109,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-05-02*
-*Last updated: 2026-05-03 after Phase 01 completion*
+*Last updated: 2026-05-03 after Phase 02 Plan 04 completion*
