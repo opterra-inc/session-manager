@@ -12,7 +12,7 @@ This audit systematically investigates Clave's security posture, starting from t
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation -- Sandbox & IPC Surface** - Establish severity baseline via sandbox state and enumerate all IPC channels by privilege tier
+- [x] **Phase 1: Foundation -- Sandbox & IPC Surface** - Establish severity baseline via sandbox state and enumerate all IPC channels by privilege tier
 - [ ] **Phase 2: Critical RCE Vectors** - Trace every T1 handler end-to-end for code execution and command injection paths
 - [ ] **Phase 3: Data Exposure & Network** - Audit network transport, credential storage, and auto-updater integrity
 - [ ] **Phase 4: Defense-in-Depth** - Assess CSP effectiveness, XSS chain viability, and supply chain hygiene
@@ -34,7 +34,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans:** 2 plans
 Plans:
 - [x] 01-01-PLAN.md -- Sandbox analysis and severity multiplier framework (IPC-02)
-- [ ] 01-02-PLAN.md -- Complete IPC channel inventory with tiering and sender verification assessment (IPC-01, IPC-03)
+- [x] 01-02-PLAN.md -- Complete IPC channel inventory with tiering and sender verification assessment (IPC-01, IPC-03)
 
 ### Phase 2: Critical RCE Vectors
 **Goal**: Determine whether a compromised renderer can achieve arbitrary code execution on the host or connected remote machines by tracing every T1 handler end-to-end
@@ -103,7 +103,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation -- Sandbox & IPC Surface | 0/2 | Planned | - |
+| 1. Foundation -- Sandbox & IPC Surface | 2/2 | Complete | 2026-05-03 |
 | 2. Critical RCE Vectors | 0/TBD | Not started | - |
 | 3. Data Exposure & Network | 0/TBD | Not started | - |
 | 4. Defense-in-Depth | 0/TBD | Not started | - |
