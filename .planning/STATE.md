@@ -26,30 +26,30 @@ See: .planning/PROJECT.md (updated 2026-05-02)
 ## Current Position
 
 Phase: 2
-Plan: 2 of 4 complete
+Plan: 3 of 4 complete
 Status: Executing
-Last activity: 2026-05-03 -- Completed 02-02-PLAN.md (SSH command injection audit)
+Last activity: 2026-05-03 -- Completed 02-03-PLAN.md (PTY spawn chain audit)
 
-Progress: [████████████░░░░░░░░] 60%
+Progress: [██████████████░░░░░░] 70%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 6
+- Total plans completed: 7
 - Average duration: 4min
-- Total execution time: 0.23 hours
+- Total execution time: 0.28 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | Phase 01 | 2 | 8min | 4min |
-| Phase 02 | 2 | 6min | 3min |
+| Phase 02 | 3 | 9min | 3min |
 
 **Recent Trend:**
 
-- Last 5 plans: 2min, 6min, 3min, 3min
+- Last 5 plans: 2min, 6min, 3min, 3min, 3min
 - Trend: stable
 
 *Updated after each plan completion*
@@ -57,6 +57,7 @@ Progress: [████████████░░░░░░░░] 60%
 | Phase 01 P02 | 6min | 2 tasks | 1 files |
 | Phase 02 P01 | 3min | 1 tasks | 1 files |
 | Phase 02 P02 | 3min | 1 tasks | 1 files |
+| Phase 02 P03 | 3min | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -79,6 +80,10 @@ Recent decisions affecting current work:
 - [Phase 02 P02]: cd ${cwd} string interpolation at ssh-manager.ts:143 enables shell injection -- CRITICAL (3 payload types documented)
 - [Phase 02 P02]: privateKeyPath readFileSync is currently LATENT -- getCredentials() omits field, but code path and types exist
 - [Phase 02 P02]: ssh:shell-write enables ongoing command injection to any open shell -- HIGH (no ownership verification)
+- [Phase 02 P03]: pty:spawn + initialCommand rated CRITICAL (1.5x) -- 11 renderer call sites, zero validation at any layer
+- [Phase 02 P03]: dangerousMode escalated from HIGH to CRITICAL -- combined with pty:write enables unrestricted AI-assisted code execution
+- [Phase 02 P03]: .clave supply-chain attack rated CRITICAL -- malicious workspace files auto-execute commands via ToolbarTerminalPopover (requires 2 user interactions)
+- [Phase 02 P03]: pty:write keystroke injection rated HIGH (1.5x) -- session IDs obtainable via pty:list, no ownership verification
 
 ### Pending Todos
 
@@ -100,6 +105,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-05-03T05:51:59Z
-Stopped at: Completed 02-02-PLAN.md (SSH command injection audit)
+Last session: 2026-05-03T05:58:50Z
+Stopped at: Completed 02-03-PLAN.md (PTY spawn chain audit)
 Resume file: None

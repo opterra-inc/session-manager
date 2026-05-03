@@ -51,7 +51,7 @@ Plans:
 **Wave 1**
 - [x] 02-01-PLAN.md -- shell.openExternal and shell:openPath exploit chain audit (RCE-01)
 - [x] 02-02-PLAN.md -- SSH command injection audit: ssh:exec, cd ${cwd}, privateKeyPath (RCE-02)
-- [ ] 02-03-PLAN.md -- PTY spawn chain audit: initialCommand, dangerousMode, .clave trust (RCE-03)
+- [x] 02-03-PLAN.md -- PTY spawn chain audit: initialCommand, dangerousMode, .clave trust (RCE-03)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 02-04-PLAN.md -- File handler path traversal audit and T1 coverage verification (RCE-04, IPC-04)
@@ -115,7 +115,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation -- Sandbox & IPC Surface | 2/2 | Complete | 2026-05-03 |
-| 2. Critical RCE Vectors | 2/4 | In progress | - |
+| 2. Critical RCE Vectors | 3/4 | In progress | - |
 | 3. Data Exposure & Network | 0/TBD | Not started | - |
 | 4. Defense-in-Depth | 0/TBD | Not started | - |
 | 5. Build Pipeline | 0/TBD | Not started | - |

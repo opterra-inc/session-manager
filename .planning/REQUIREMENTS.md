@@ -18,7 +18,7 @@ Requirements for the complete security audit. Each maps to roadmap phases.
 
 - [x] **RCE-01**: `shell.openExternal` audit — URL scheme validation, exploit chain from terminal link → renderer → system browser with arbitrary protocol
 - [x] **RCE-02**: SSH command injection audit — `cd ${cwd}` string interpolation, `ssh:exec` arbitrary command passthrough, `privateKeyPath` traversal
-- [ ] **RCE-03**: PTY spawn chain audit — `initialCommand` injection, `dangerousMode` flag behavior, CWD validation from renderer
+- [x] **RCE-03**: PTY spawn chain audit — `initialCommand` injection, `dangerousMode` flag behavior, CWD validation from renderer
 - [ ] **RCE-04**: Clave file handler audit — `clave:read-file`, `clave:write-file`, `clave:read-image` accepting absolute paths bypassing `validatePath()`
 
 ### Data Exposure & Network
@@ -86,7 +86,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | IPC-04 | Phase 2: Critical RCE Vectors | Pending |
 | RCE-01 | Phase 2: Critical RCE Vectors | Complete |
 | RCE-02 | Phase 2: Critical RCE Vectors | Complete |
-| RCE-03 | Phase 2: Critical RCE Vectors | Pending |
+| RCE-03 | Phase 2: Critical RCE Vectors | Complete |
 | RCE-04 | Phase 2: Critical RCE Vectors | Pending |
 | NET-01 | Phase 3: Data Exposure & Network | Pending |
 | NET-02 | Phase 3: Data Exposure & Network | Pending |
