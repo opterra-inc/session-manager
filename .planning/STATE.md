@@ -26,35 +26,36 @@ See: .planning/PROJECT.md (updated 2026-05-02)
 ## Current Position
 
 Phase: 2
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-05-03 -- Phase 2 planning complete
+Plan: 1 of 4 complete
+Status: Executing
+Last activity: 2026-05-03 -- Completed 02-01-PLAN.md (shell.openExternal exploit chain audit)
 
-Progress: [██████████] 100%
+Progress: [██████████░░░░░░░░░░] 50%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 4
+- Total plans completed: 5
 - Average duration: 4min
-- Total execution time: 0.13 hours
+- Total execution time: 0.18 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | Phase 01 | 2 | 8min | 4min |
-| 01 | 2 | - | - |
+| Phase 02 | 1 | 3min | 3min |
 
 **Recent Trend:**
 
-- Last 5 plans: 2min, 6min
+- Last 5 plans: 2min, 6min, 3min
 - Trend: stable
 
 *Updated after each plan completion*
 | Phase 01 P01 | 2min | 1 tasks | 1 files |
 | Phase 01 P02 | 6min | 2 tasks | 1 files |
+| Phase 02 P01 | 3min | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -71,6 +72,8 @@ Recent decisions affecting current work:
 - [Phase 01 P02]: 0/18 handler files validate sender identity (event.sender used only for BrowserWindow lookup)
 - [Phase 01 P02]: validatePath() rootCwd bypass: renderer controls root parameter, making check a no-op
 - [Phase 01 P02]: Only assertInsideProjectsRoot (claude-history-handlers.ts, 2 channels) provides effective path validation
+- [Phase 02 P01]: shell:openExternal rated CRITICAL (1.5x multiplier) -- 5 call sites traced, click-free autoLaunchLocalhost variant documented
+- [Phase 02 P01]: xterm.js default allowNonHttpProtocols:false is defense-in-depth, not security boundary -- IPC handler has zero protection
 
 ### Pending Todos
 
@@ -92,6 +95,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-05-03T04:47:54Z
-Stopped at: Completed 01-02-PLAN.md (IPC Channel Inventory) -- Phase 01 complete
+Last session: 2026-05-03T05:45:19Z
+Stopped at: Completed 02-01-PLAN.md (shell.openExternal exploit chain audit)
 Resume file: None
