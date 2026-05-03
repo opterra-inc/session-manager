@@ -10,7 +10,7 @@ Requirements for the complete security audit. Each maps to roadmap phases.
 ### IPC & Process Security
 
 - [ ] **IPC-01**: All IPC channels enumerated and tiered by privilege level (T1: process spawn/file system/remote exec, T2: data read/config, T3: UI state)
-- [ ] **IPC-02**: Sandbox impact documented — how `sandbox: false` amplifies severity of every renderer-side finding
+- [x] **IPC-02**: Sandbox impact documented — how `sandbox: false` amplifies severity of every renderer-side finding
 - [ ] **IPC-03**: Sender origin verification assessed — whether any handler validates `event.sender` against known `webContents.id`
 - [ ] **IPC-04**: Every T1 handler traced end-to-end from renderer call site through preload to privileged main-process operation
 
@@ -81,7 +81,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | IPC-01 | Phase 1: Foundation | Pending |
-| IPC-02 | Phase 1: Foundation | Pending |
+| IPC-02 | Phase 1: Foundation | Complete |
 | IPC-03 | Phase 1: Foundation | Pending |
 | IPC-04 | Phase 2: Critical RCE Vectors | Pending |
 | RCE-01 | Phase 2: Critical RCE Vectors | Pending |

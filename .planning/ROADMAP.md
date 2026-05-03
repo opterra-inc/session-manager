@@ -33,7 +33,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. A severity multiplier framework is established that downstream phases reference when rating individual findings
 **Plans:** 2 plans
 Plans:
-- [ ] 01-01-PLAN.md -- Sandbox analysis and severity multiplier framework (IPC-02)
+- [x] 01-01-PLAN.md -- Sandbox analysis and severity multiplier framework (IPC-02)
 - [ ] 01-02-PLAN.md -- Complete IPC channel inventory with tiering and sender verification assessment (IPC-01, IPC-03)
 
 ### Phase 2: Critical RCE Vectors
