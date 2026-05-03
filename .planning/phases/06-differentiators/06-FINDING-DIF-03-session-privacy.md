@@ -277,3 +277,230 @@ However, the practical risk is lower because:
 - The `-p` flag (print mode) in the Claude CLI is designed for non-interactive single-response use
 - The output is validated: titles longer than 6 words or starting with sentence patterns are rejected (lines 312-313)
 - If the Claude CLI fails, a local `heuristicTitle()` fallback extracts words without any API call (lines 345-353)
+
+---
+
+## 6. Scrollback Buffer Assessment
+
+Per D-12, the xterm.js scrollback buffer is assessed for accessibility, persistence, and privacy implications.
+
+### 6.1 Buffer Configuration
+
+| Property | Main Terminal | Toolbar Terminal | Source |
+|----------|-------------|-----------------|--------|
+| Scrollback lines | 10,000 | 5,000 | `use-terminal.ts:69` / `use-toolbar-terminal.ts:38` |
+| Storage | In-memory (renderer process) | In-memory (renderer process) | JavaScript heap |
+| SerializeAddon loaded | **NO** | **NO** | Verified: no `@xterm/addon-serialize` import in codebase |
+| Programmatic buffer access | **NONE** | **NONE** | No `terminal.buffer.getLine()` or `terminal.getSelection()` calls found |
+| Persistence to disk | **NO** | **NO** | No file write of buffer content anywhere in codebase |
+
+### 6.2 Buffer Lifecycle
+
+1. **Creation:** Terminal buffer is allocated when the `useTerminal` hook mounts and calls `new Terminal({ scrollback: 10000, ... })` (`use-terminal.ts:61-70`)
+2. **Population:** Raw PTY output flows in via `terminal.write(data)` from the `onSessionData` IPC listener (`use-terminal.ts:166-167`). Every character of terminal output -- commands, responses, errors, secrets -- enters the buffer.
+3. **Retention:** Up to 10,000 lines remain in the buffer while the terminal instance exists. Older lines are evicted as new lines push beyond the scrollback limit.
+4. **Disposal:** The terminal is disposed via `terminal.dispose()` during the cleanup function of the `useEffect` (`use-terminal.ts:431`). This releases the buffer memory. The `terminalRef.current` reference is also set to `null` (line 432).
+5. **Does NOT persist across:** App restarts, session restarts, or tab switches where the terminal component unmounts and remounts.
+
+### 6.3 Accessibility Analysis
+
+The terminal object is stored in a React ref (`terminalRef`) within the renderer's JavaScript context. While Clave's own code never programmatically reads the buffer, the buffer IS accessible to any JavaScript running in the renderer:
+
+```typescript
+// Hypothetical XSS payload accessing scrollback buffer
+const term = document.querySelector('.xterm')  // or via React internals
+// If an attacker obtains a reference to the Terminal instance:
+for (let i = 0; i < term.buffer.active.length; i++) {
+  const line = term.buffer.active.getLine(i)
+  // line.translateToString() returns the text content
+  exfiltrate(line.translateToString())
+}
+```
+
+**Connection to Phase 1/Phase 3 findings:** The sandbox:false configuration means that XSS in the renderer grants access to all 104 IPC channels (Phase 1). In that context, the scrollback buffer becomes an additional exfiltration target -- an attacker with XSS could read up to 10,000 lines of terminal output AND use `window.electronAPI.readClaveFile()` or other IPC channels for broader data access. The scrollback buffer is one of many data sources available to an XSS attacker, not a unique vulnerability in itself.
+
+### 6.4 Scrollback Privacy Assessment
+
+**Rating: LOW privacy risk independently; MEDIUM in compound with XSS**
+
+- **Independently LOW:** The buffer is volatile, not persisted to disk, not programmatically read by Clave, and disposed on terminal cleanup. Standard terminal emulator behavior -- every terminal app has an in-memory scrollback buffer.
+- **Compound MEDIUM:** In the context of Phase 3's CSP/XSS findings, the scrollback buffer becomes a high-value target for data exfiltration. An XSS payload could read up to 10,000 lines of terminal output containing passwords, API keys, and sensitive command output. However, this compounds an existing vulnerability (XSS) rather than introducing a new one.
+
+---
+
+## 7. Title Generation Opt-Out Gap
+
+### 7.1 Comparison of AI Feature Toggle Controls
+
+| AI Feature | User-Facing Toggle | Toggle Location | Can User Disable? |
+|------------|-------------------|-----------------|-------------------|
+| Session summarization | YES | `clave-ai-summaries-enabled` in assistant settings (localStorage) | YES -- toggle disables all AI summaries |
+| Title generation | **NO** | No toggle exists | **NO** -- runs automatically for all Claude-mode sessions |
+| Git commit message AI | N/A (user-triggered) | N/A | YES (implicit -- user chooses to use git commit UI) |
+| Git push group summarizer | N/A (user-triggered) | N/A | YES (implicit -- user chooses to push via UI) |
+
+### 7.2 Title Generation Privacy Gap
+
+The title generator runs automatically for every new Claude Code session via `scheduleTitleGeneration()`, which is called from the session lifecycle without any toggle check. The function:
+
+1. Watches the session's JSONL file for the first valid user message
+2. Sends that message (in its entirety, without truncation) to the Anthropic API via `claude -p --model haiku`
+3. Receives a 2-4 word title and sends it to the renderer
+
+**Privacy concern:** The first user message in a Claude Code session often contains the most contextual information -- "Help me fix the authentication bug in our payment processing API at api.company.com" or "Here's the database schema for our customer records system..." This message may contain:
+
+- Project names that identify the user's employer or client
+- Internal API endpoints or server addresses
+- Database schema descriptions that reveal data architecture
+- References to confidential business logic
+
+Users who have disabled AI summaries (via the `clave-ai-summaries-enabled` toggle) may reasonably expect that Clave does not make additional API calls with their session content. However, title generation continues to run regardless of the summary toggle setting.
+
+### 7.3 Assessment
+
+**Severity: MEDIUM** -- The title generator sends one message per session (not the 80 messages the summarizer sends), and the data goes to the same Anthropic API that Claude Code already communicated with. However, the absence of any opt-out mechanism means users cannot make an informed choice about this data transmission. This is a consent gap, not a data exfiltration issue.
+
+**Recommendation:** Add a user-facing toggle for title generation (or combine it with the existing AI summaries toggle) so users can control all AI-powered features that make additional API calls with session content.
+
+---
+
+## 8. Privacy Scorecard
+
+Comprehensive summary of all data capture mechanisms, modeled after Phase 5's build hardening scorecard.
+
+### 8.1 Scorecard Table
+
+| Mechanism | Data Sensitivity | Persists to Disk | Leaves Machine | User Opt-Out | Privacy Rating | Rationale |
+|-----------|-----------------|-----------------|---------------|-------------|---------------|-----------|
+| Claude Code JSONL history | **HIGH** | YES (Claude Code) | YES (Claude Code) | NO (Claude Code feature) | **MEDIUM** -- not Clave's responsibility | Clave reads but does not create; data persistence and API transmission are Claude Code's design |
+| Session summarizer | **MEDIUM** | YES (summary text) | YES (Anthropic API) | YES (toggle) | **MEDIUM** -- incremental API calls | Sends truncated session content; user has opt-out; anti-injection defenses present |
+| Title generator | **LOW-MEDIUM** | NO | YES (Anthropic API) | **NO toggle** | **HIGH concern** -- no opt-out | Sends first user message without truncation; no user-facing disable; consent gap |
+| Session status | **NONE** | TEMPORARY | NO | N/A | **LOW** | Metadata only; no conversation content; cleaned on session end |
+| Journal entries | **LOW** | YES | NO | NO | **LOW** | Session names and summaries; no raw conversation content; local storage only |
+| Usage statistics | **NONE** | YES | NO | N/A | **NONE** | Aggregated numeric counts only; no sensitive content |
+| Scrollback buffer | **HIGH** (volatile) | NO | NO | N/A | **LOW** (volatile) | Standard terminal behavior; not persisted; not programmatically read by Clave |
+
+### 8.2 Scorecard Summary
+
+- **2 of 7 mechanisms transmit data to external APIs** (session summarizer, title generator). Additionally, git commit message generation and push group summarization make API calls, but these are user-triggered actions rather than automatic data capture mechanisms.
+- **4 of 7 mechanisms persist data to disk** (JSONL history by Claude Code, journal entries, usage statistics, and the summary output from the summarizer).
+- **1 mechanism (title generation) has no user-facing opt-out** for its external API transmission.
+- **No data is encrypted at rest** -- all persistent storage uses plaintext JSON with standard Unix file permissions.
+- **No data retention policy** -- journal archives accumulate indefinitely without automatic purging.
+
+### 8.3 Comparison to Industry Expectations
+
+For a terminal session manager that wraps an AI coding assistant:
+
+| Expectation | Status | Notes |
+|-------------|--------|-------|
+| Session content persisted locally | MET (by Claude Code) | Expected behavior for AI assistant with conversation history |
+| AI features make API calls | MET | Expected for AI-powered summarization and title generation |
+| User control over AI features | PARTIAL | Summarizer has toggle; title generator does not |
+| Data at rest encryption | NOT MET | Standard for Electron apps; OS-level FileVault is the expected protection |
+| Data retention policies | NOT MET | No automatic purging of journal archives or usage cache |
+| Minimal data transmission | PARTIAL | Summarizer truncates; title generator does not truncate first message |
+
+---
+
+## 9. Severity Rating
+
+Per D-13, severity ratings are assigned using the Phase 1 framework.
+
+### 9.1 Individual Finding Severities
+
+| Finding | Severity | 1.5x Multiplier | Rationale |
+|---------|----------|-----------------|-----------|
+| Session summarizer data transmission | **MEDIUM** | NOT applicable | Privacy concern, not a renderer-triggered vulnerability. Sends truncated session content to Anthropic API. Mitigated by: user toggle, content truncation (800 chars x 80 messages), anti-injection measures (XML sanitization, --allowedTools "", --max-turns 1). The same data was already sent to Anthropic by Claude Code during the original session. |
+| Title generation without opt-out | **MEDIUM** | NOT applicable | Sends first user message to Anthropic API without explicit consent. No content truncation, no separate toggle. Privacy gap rather than security vulnerability. |
+| Data at rest without encryption | **LOW** | NOT applicable | Standard macOS user-directory permissions (user-owned). No encryption beyond OS-level FileVault. Industry-standard for Electron desktop apps. Journal data has low sensitivity (session names and summaries, not raw conversation). |
+| Scrollback buffer XSS exposure | **LOW** | Referenced only | Volatile data (not persisted). Compounds with Phase 3 XSS findings -- if XSS is achieved, scrollback is one of many data sources available. Not an independent vulnerability. The 1.5x multiplier was already applied to the XSS finding in Phase 3. |
+| No data retention policy | **LOW** | NOT applicable | Journal archives and usage cache grow indefinitely. Minor concern -- data is low-sensitivity and local-only. |
+
+### 9.2 1.5x Multiplier Applicability
+
+The Phase 1 severity multiplier framework applies to renderer-triggered vulnerabilities where `sandbox:false` amplifies the impact. The DIF-03 findings are **privacy concerns about data handling**, not renderer-triggered attack chains:
+
+- The session summarizer is triggered from the main process (session lifecycle), not from renderer code
+- The title generator is triggered from the main process (JSONL file watcher), not from renderer code
+- Data at rest is managed by main process managers (journal-manager, usage-manager)
+- The scrollback buffer XSS compound was already rated in Phase 3 with the 1.5x multiplier applied to the XSS itself
+
+Therefore, the 1.5x multiplier is **NOT applicable** to DIF-03 findings.
+
+### 9.3 Overall DIF-03 Severity
+
+**Overall: MEDIUM**
+
+The primary concerns are:
+1. **Title generation opt-out gap** -- users cannot disable title generation independently; their first message is sent to the API without explicit consent
+2. **Incremental API calls from summarizer** -- truncated session content sent to Anthropic API via a different model than the user selected, for a purpose (summarization) the user may not fully appreciate
+3. **No encryption at rest** -- standard but worth noting for security-conscious users
+
+The privacy risks are incremental (the same data already flows through Claude Code's own API calls) and the most significant concern is the consent gap around title generation.
+
+### 9.4 Threat Register Validation
+
+| Threat ID | Category | Disposition | Confirmed? | Notes |
+|-----------|----------|-------------|-----------|-------|
+| T-06-08 | Information Disclosure: summarizer sends transcripts to Anthropic API | accept | **YES** | User toggle exists; data is same content already sent by Claude Code; anti-injection measures are reasonable |
+| T-06-09 | Information Disclosure: title generator sends first message without opt-out | mitigate | **YES** | Document finding; recommend adding user-facing toggle for title generation |
+| T-06-10 | Information Disclosure: no encryption at rest for journal/status/usage data | accept | **YES** | Standard macOS user-directory permissions; OS-level FileVault is the expected protection |
+| T-06-11 | Information Disclosure: scrollback buffer accessible to XSS | accept | **YES** | Volatile data; compounds with Phase 3 XSS findings; no additional mitigation beyond XSS prevention |
+
+---
+
+## 10. Source Files Referenced
+
+| File | Lines Analyzed | Data Flow Direction | Sensitivity Classification | Key Finding |
+|------|---------------|--------------------|-----------------------------|-------------|
+| `src/main/session-summarizer.ts` | All 143 lines | Reads JSONL -> Pipes to Claude CLI -> Stores summary | HIGH (session content to external API) | 80 messages x 800 chars sent to Anthropic; XML sanitization and tool restrictions applied |
+| `src/main/title-generator.ts` | All 354 lines | Reads JSONL -> Pipes to Claude CLI -> IPC to renderer | MEDIUM (first user message to external API) | No truncation of user message; no user-facing toggle; heuristic fallback on failure |
+| `src/main/journal-manager.ts` | All 64 lines | Receives summaries -> Writes to userData JSON files | LOW (session names and summaries persisted locally) | Atomic write via tmp+rename; daily archives accumulate indefinitely |
+| `src/main/session-status-manager.ts` | Lines 1-100 | Reads CC hook output -> Forwards to renderer via IPC | NONE (metadata only: model, effort, cost) | Temporary files deleted on session end; no conversation content |
+| `src/main/usage-manager.ts` | Lines 1-50, 538-565 | Reads JSONL -> Writes aggregated cache | NONE (numeric counts only) | Cache at ~/.claude/clave-usage-cache.json; no message content stored |
+| `src/main/git-manager.ts` | Lines 440-454, 670-770 | Git diff/messages -> Claude CLI -> UI display | MEDIUM (source code diffs to external API) | User-triggered; commit message and push summary AI features |
+| `src/main/claude-history.ts` | Referenced (not directly analyzed) | Reads JSONL from ~/.claude/projects/ | HIGH (full conversation content reader) | Provides data to summarizer and title generator |
+| `src/renderer/src/hooks/use-terminal.ts` | Lines 55-75, 166-167, 420-435 | PTY output -> terminal.write() -> in-memory buffer | HIGH (volatile terminal output) | 10,000 line scrollback; no SerializeAddon; disposed on cleanup |
+| `src/renderer/src/hooks/use-toolbar-terminal.ts` | Lines 30-40 | PTY output -> terminal.write() -> in-memory buffer | HIGH (volatile terminal output) | 5,000 line scrollback; same lifecycle as main terminal |
+
+---
+
+## Appendix: Data Flow Diagram
+
+```
+Claude Code PTY Session
+  |
+  +---> Claude Code writes JSONL to ~/.claude/projects/{cwd}/{id}.jsonl
+  |       (full conversation: user, assistant, tool calls, tool results)
+  |       |
+  |       +---> session-summarizer.ts reads JSONL (last 80 msgs, 800 chars each)
+  |       |       -> sanitizeForTranscript() (< > -> fullwidth Unicode)
+  |       |       -> claude -p --model claude-haiku-4-5-latest --max-turns 1
+  |       |            --no-session-persistence --allowedTools ""
+  |       |       -> Summary text returned
+  |       |       -> Stored in userData/assistant-journal.json
+  |       |
+  |       +---> title-generator.ts reads JSONL (first user message only)
+  |       |       -> NO truncation, NO sanitization
+  |       |       -> claude -p --model haiku
+  |       |       -> 2-4 word title returned
+  |       |       -> Sent to renderer via IPC (NOT persisted to disk)
+  |       |
+  |       +---> usage-manager.ts reads JSONL (token counts only)
+  |               -> Aggregated stats in ~/.claude/clave-usage-cache.json
+  |
+  +---> PTY output -> pty:data:{id} IPC -> terminal.write()
+  |       (volatile: 10,000 line scrollback, NOT persisted)
+  |
+  +---> CC statusLine hook -> userData/cc-status/{id}.json
+  |       (temporary: model, effort, cost -- deleted on session end)
+  |
+  +---> journal-manager.ts -> userData/assistant-journal.json
+  |       (persistent: session names, times, summaries)
+  |       -> userData/journal-archive/{date}.json (daily archives)
+  |
+  +---> git-manager.ts (user-triggered)
+          -> claude -p --model haiku (commit message from diff)
+          -> claude -p --model haiku (push group summary from commits)
+```
