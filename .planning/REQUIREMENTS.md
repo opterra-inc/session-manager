@@ -32,7 +32,7 @@ Requirements for the complete security audit. Each maps to roadmap phases.
 
 - [x] **SCH-01**: npm dependency audit — `npm audit` + `retire.js` results for all security-sensitive deps (node-pty, ssh2, ws, simple-git, electron-updater)
 - [x] **SCH-02**: Postinstall script audit — review all npm lifecycle hooks for suspicious behavior across dependency tree
-- [ ] **SCH-03**: Electron fuses audit — binary fuse inspection for RunAsNode, EnableNodeCliInspectArguments, ASAR integrity
+- [x] **SCH-03**: Electron fuses audit — binary fuse inspection for RunAsNode, EnableNodeCliInspectArguments, ASAR integrity
 - [ ] **SCH-04**: macOS entitlements audit — review `allow-dyld-environment-variables`, hardened runtime flags, code signing configuration
 
 ### Differentiators
@@ -94,7 +94,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | NET-04 | Phase 3: Data Exposure & Network | Complete |
 | SCH-01 | Phase 4: Defense-in-Depth | Complete |
 | SCH-02 | Phase 4: Defense-in-Depth | Complete |
-| SCH-03 | Phase 5: Build Pipeline | Pending |
+| SCH-03 | Phase 5: Build Pipeline | Complete |
 | SCH-04 | Phase 5: Build Pipeline | Pending |
 | DIF-01 | Phase 6: Differentiators | Pending |
 | DIF-02 | Phase 6: Differentiators | Pending |
@@ -109,4 +109,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-05-02*
-*Last updated: 2026-05-03 after Phase 04 Plan 02 completion*
+*Last updated: 2026-05-03 after Phase 05 Plan 01 completion*

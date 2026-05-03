@@ -106,7 +106,7 @@ Plans:
 **Plans:** 2 plans
 Plans:
 **Wave 1** *(both plans run in parallel -- zero file overlap)*
-- [ ] 05-01-PLAN.md -- Electron fuses audit: fuse state documentation, ASAR integrity cross-reference, attack scenarios (SCH-03)
+- [x] 05-01-PLAN.md -- Electron fuses audit: fuse state documentation, ASAR integrity cross-reference, attack scenarios (SCH-03)
 - [ ] 05-02-PLAN.md -- macOS entitlements audit, code signing configuration, build script integrity, and hardening scorecard (SCH-04)
 
 **Cross-cutting constraints:**
@@ -144,6 +144,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 | 2. Critical RCE Vectors | 4/4 | Complete | 2026-05-03 |
 | 3. Data Exposure & Network | 2/2 | Complete | 2026-05-03 |
 | 4. Defense-in-Depth | 2/2 | Complete | 2026-05-03 |
-| 5. Build Pipeline | 0/2 | Planned | - |
+| 5. Build Pipeline | 1/2 | In Progress | - |
 | 6. Differentiators | 0/TBD | Not started | - |
 | 7. Synthesis & Verdict | 0/TBD | Not started | - |
