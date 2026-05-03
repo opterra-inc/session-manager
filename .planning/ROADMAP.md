@@ -85,7 +85,16 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. `npm audit` results documented for all direct dependencies, with specific attention to security-sensitive packages (node-pty, ssh2, ws, simple-git, electron-updater)
   2. Every npm lifecycle hook (postinstall, preinstall, prepare) across the full dependency tree is reviewed for suspicious behavior, with findings documented
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+**Wave 1** *(both plans run in parallel -- zero file overlap)*
+- [ ] 04-01-PLAN.md -- npm dependency audit with contextual vulnerability classification (SCH-01)
+- [ ] 04-02-PLAN.md -- Postinstall and lifecycle script supply chain audit (SCH-02)
+
+**Cross-cutting constraints:**
+- Severity rating applies 1.5x multiplier from Phase 1 framework where applicable
+- All findings follow Phase 2-3 document structure (executive summary, chain trace, exploit scenario, severity rating, remediation)
+- Cross-reference findings with Phase 2 (unvalidated IPC, file handler access) and Phase 3 (network exposure, credential storage)
 
 ### Phase 5: Build Pipeline
 **Goal**: Determine whether the build and packaging process introduces security weaknesses or fails to enable available hardening mechanisms
@@ -125,7 +134,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 | 1. Foundation -- Sandbox & IPC Surface | 2/2 | Complete | 2026-05-03 |
 | 2. Critical RCE Vectors | 4/4 | Complete | 2026-05-03 |
 | 3. Data Exposure & Network | 2/2 | Complete | 2026-05-03 |
-| 4. Defense-in-Depth | 0/TBD | Not started | - |
+| 4. Defense-in-Depth | 0/2 | Not started | - |
 | 5. Build Pipeline | 0/TBD | Not started | - |
 | 6. Differentiators | 0/TBD | Not started | - |
 | 7. Synthesis & Verdict | 0/TBD | Not started | - |
