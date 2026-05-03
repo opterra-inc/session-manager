@@ -125,7 +125,7 @@ Plans:
 **Plans:** 3 plans
 Plans:
 **Wave 1** *(all three plans run in parallel -- zero file overlap)*
-- [ ] 06-01-PLAN.md -- Terminal output injection audit: xterm.js escape sequence handling, bidirectional PTY data flow, compound chains with Phase 2 (DIF-01)
+- [x] 06-01-PLAN.md -- Terminal output injection audit: xterm.js escape sequence handling, bidirectional PTY data flow, compound chains with Phase 2 (DIF-01)
 - [ ] 06-02-PLAN.md -- Plugin system trust model audit: inventory scanner analysis, read-only verification, Clave vs Claude Code responsibility (DIF-02)
 - [ ] 06-03-PLAN.md -- Session data privacy audit: 7 data capture mechanisms, storage locations, Anthropic API transmission, privacy scorecard (DIF-03)
 
@@ -155,5 +155,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 | 3. Data Exposure & Network | 2/2 | Complete | 2026-05-03 |
 | 4. Defense-in-Depth | 2/2 | Complete | 2026-05-03 |
 | 5. Build Pipeline | 2/2 | Complete | 2026-05-03 |
-| 6. Differentiators | 0/3 | Not started | - |
+| 6. Differentiators | 1/3 | In progress | - |
 | 7. Synthesis & Verdict | 0/TBD | Not started | - |
