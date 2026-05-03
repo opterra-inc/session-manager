@@ -25,8 +25,8 @@ Requirements for the complete security audit. Each maps to roadmap phases.
 
 - [x] **NET-01**: OpenClaw WebSocket audit — plaintext `ws://` transport, auth token in cleartext handshake, received data schema validation
 - [x] **NET-02**: Credential storage audit — safeStorage platform limitations, plaintext OpenClaw tokens in `locations.json`, SSH key file permissions
-- [ ] **NET-03**: Auto-updater audit — electron-updater version vs CVE-2024-39698, downgrade protection, HTTPS enforcement, signature verification
-- [ ] **NET-04**: CSP + XSS audit — all 3 `dangerouslySetInnerHTML` sites, CSP header completeness, shiki HTML output chain analysis
+- [x] **NET-03**: Auto-updater audit — electron-updater version vs CVE-2024-39698, downgrade protection, HTTPS enforcement, signature verification
+- [x] **NET-04**: CSP + XSS audit — all 3 `dangerouslySetInnerHTML` sites, CSP header completeness, shiki HTML output chain analysis
 
 ### Supply Chain & Build
 
@@ -90,8 +90,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | RCE-04 | Phase 2: Critical RCE Vectors | Complete |
 | NET-01 | Phase 3: Data Exposure & Network | Complete |
 | NET-02 | Phase 3: Data Exposure & Network | Complete |
-| NET-03 | Phase 3: Data Exposure & Network | Pending |
-| NET-04 | Phase 3: Data Exposure & Network | Pending |
+| NET-03 | Phase 3: Data Exposure & Network | Complete |
+| NET-04 | Phase 3: Data Exposure & Network | Complete |
 | SCH-01 | Phase 4: Defense-in-Depth | Pending |
 | SCH-02 | Phase 4: Defense-in-Depth | Pending |
 | SCH-03 | Phase 5: Build Pipeline | Pending |
@@ -109,4 +109,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-05-02*
-*Last updated: 2026-05-03 after Phase 03 Plan 01 completion*
+*Last updated: 2026-05-03 after Phase 03 Plan 02 completion*

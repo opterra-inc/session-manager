@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation -- Sandbox & IPC Surface** - Establish severity baseline via sandbox state and enumerate all IPC channels by privilege tier
 - [x] **Phase 2: Critical RCE Vectors** - Trace every T1 handler end-to-end for code execution and command injection paths
-- [ ] **Phase 3: Data Exposure & Network** - Audit network transport, credential storage, and auto-updater integrity
+- [x] **Phase 3: Data Exposure & Network** - Audit network transport, credential storage, and auto-updater integrity
 - [ ] **Phase 4: Defense-in-Depth** - Assess CSP effectiveness, XSS chain viability, and supply chain hygiene
 - [ ] **Phase 5: Build Pipeline** - Inspect Electron fuses, macOS entitlements, and build script integrity
 - [ ] **Phase 6: Differentiators** - Audit terminal injection, plugin trust model, and session data privacy
@@ -72,7 +72,7 @@ Plans:
 Plans:
 **Wave 1** *(both plans run in parallel -- zero file overlap)*
 - [x] 03-01-PLAN.md -- OpenClaw WebSocket transport audit and credential storage audit (NET-01, NET-02)
-- [ ] 03-02-PLAN.md -- Auto-updater integrity audit and CSP + XSS chain assessment (NET-03, NET-04)
+- [x] 03-02-PLAN.md -- Auto-updater integrity audit and CSP + XSS chain assessment (NET-03, NET-04)
 
 **Cross-cutting constraints:**
 - Severity rating applies 1.5x multiplier from Phase 1 framework
@@ -124,7 +124,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 |-------|----------------|--------|-----------|
 | 1. Foundation -- Sandbox & IPC Surface | 2/2 | Complete | 2026-05-03 |
 | 2. Critical RCE Vectors | 4/4 | Complete | 2026-05-03 |
-| 3. Data Exposure & Network | 1/2 | Executing | - |
+| 3. Data Exposure & Network | 2/2 | Complete | 2026-05-03 |
 | 4. Defense-in-Depth | 0/TBD | Not started | - |
 | 5. Build Pipeline | 0/TBD | Not started | - |
 | 6. Differentiators | 0/TBD | Not started | - |
