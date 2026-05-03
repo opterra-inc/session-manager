@@ -43,8 +43,8 @@ Requirements for the complete security audit. Each maps to roadmap phases.
 
 ### Synthesis
 
-- [ ] **SYN-01**: All findings severity-rated using CVSS or equivalent, with full exploit chains documented
-- [ ] **SYN-02**: Final verdict document produced — safe/unsafe/conditional with specific evidence for each conclusion
+- [x] **SYN-01**: All findings severity-rated using CVSS or equivalent, with full exploit chains documented
+- [x] **SYN-02**: Final verdict document produced -- safe/unsafe/conditional with specific evidence for each conclusion
 
 ## v2 Requirements
 
@@ -99,8 +99,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DIF-01 | Phase 6: Differentiators | Complete |
 | DIF-02 | Phase 6: Differentiators | Complete |
 | DIF-03 | Phase 6: Differentiators | Complete |
-| SYN-01 | Phase 7: Synthesis & Verdict | Pending |
-| SYN-02 | Phase 7: Synthesis & Verdict | Pending |
+| SYN-01 | Phase 7: Synthesis & Verdict | Complete |
+| SYN-02 | Phase 7: Synthesis & Verdict | Complete |
 
 **Coverage:**
 - v1 requirements: 21 total
