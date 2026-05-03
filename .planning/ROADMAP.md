@@ -103,7 +103,16 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. Electron fuse states are documented -- RunAsNode, EnableNodeCliInspectArguments, ASAR integrity -- with security implications of each setting
   2. macOS entitlements are reviewed -- `allow-dyld-environment-variables`, hardened runtime flags, code signing configuration -- with findings on whether entitlements are minimally scoped
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+**Wave 1** *(both plans run in parallel -- zero file overlap)*
+- [ ] 05-01-PLAN.md -- Electron fuses audit: fuse state documentation, ASAR integrity cross-reference, attack scenarios (SCH-03)
+- [ ] 05-02-PLAN.md -- macOS entitlements audit, code signing configuration, build script integrity, and hardening scorecard (SCH-04)
+
+**Cross-cutting constraints:**
+- 1.5x severity multiplier from Phase 1 framework applied where applicable (ASAR+write-file compound chain); NOT applied to local-access-only attacks (RunAsNode, DYLD injection)
+- All findings follow Phase 2-4 document structure (executive summary, analysis, severity rating, remediation)
+- Cross-reference Phase 2 clave:write-file finding for ASAR integrity compound chain
 
 ### Phase 6: Differentiators
 **Goal**: Audit security concerns unique to Clave's terminal-multiplexer architecture -- escape sequence injection, plugin code loading, and session data privacy
@@ -135,6 +144,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 | 2. Critical RCE Vectors | 4/4 | Complete | 2026-05-03 |
 | 3. Data Exposure & Network | 2/2 | Complete | 2026-05-03 |
 | 4. Defense-in-Depth | 2/2 | Complete | 2026-05-03 |
-| 5. Build Pipeline | 0/TBD | Not started | - |
+| 5. Build Pipeline | 0/2 | Planned | - |
 | 6. Differentiators | 0/TBD | Not started | - |
 | 7. Synthesis & Verdict | 0/TBD | Not started | - |
