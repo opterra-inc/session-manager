@@ -80,33 +80,33 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| IPC-01 | TBD | Pending |
-| IPC-02 | TBD | Pending |
-| IPC-03 | TBD | Pending |
-| IPC-04 | TBD | Pending |
-| RCE-01 | TBD | Pending |
-| RCE-02 | TBD | Pending |
-| RCE-03 | TBD | Pending |
-| RCE-04 | TBD | Pending |
-| NET-01 | TBD | Pending |
-| NET-02 | TBD | Pending |
-| NET-03 | TBD | Pending |
-| NET-04 | TBD | Pending |
-| SCH-01 | TBD | Pending |
-| SCH-02 | TBD | Pending |
-| SCH-03 | TBD | Pending |
-| SCH-04 | TBD | Pending |
-| DIF-01 | TBD | Pending |
-| DIF-02 | TBD | Pending |
-| DIF-03 | TBD | Pending |
-| SYN-01 | TBD | Pending |
-| SYN-02 | TBD | Pending |
+| IPC-01 | Phase 1: Foundation | Pending |
+| IPC-02 | Phase 1: Foundation | Pending |
+| IPC-03 | Phase 1: Foundation | Pending |
+| IPC-04 | Phase 2: Critical RCE Vectors | Pending |
+| RCE-01 | Phase 2: Critical RCE Vectors | Pending |
+| RCE-02 | Phase 2: Critical RCE Vectors | Pending |
+| RCE-03 | Phase 2: Critical RCE Vectors | Pending |
+| RCE-04 | Phase 2: Critical RCE Vectors | Pending |
+| NET-01 | Phase 3: Data Exposure & Network | Pending |
+| NET-02 | Phase 3: Data Exposure & Network | Pending |
+| NET-03 | Phase 3: Data Exposure & Network | Pending |
+| NET-04 | Phase 3: Data Exposure & Network | Pending |
+| SCH-01 | Phase 4: Defense-in-Depth | Pending |
+| SCH-02 | Phase 4: Defense-in-Depth | Pending |
+| SCH-03 | Phase 5: Build Pipeline | Pending |
+| SCH-04 | Phase 5: Build Pipeline | Pending |
+| DIF-01 | Phase 6: Differentiators | Pending |
+| DIF-02 | Phase 6: Differentiators | Pending |
+| DIF-03 | Phase 6: Differentiators | Pending |
+| SYN-01 | Phase 7: Synthesis & Verdict | Pending |
+| SYN-02 | Phase 7: Synthesis & Verdict | Pending |
 
 **Coverage:**
 - v1 requirements: 21 total
-- Mapped to phases: 0
-- Unmapped: 21 (awaiting roadmap)
+- Mapped to phases: 21
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-05-02*
-*Last updated: 2026-05-02 after initial definition*
+*Last updated: 2026-05-02 after roadmap creation*
