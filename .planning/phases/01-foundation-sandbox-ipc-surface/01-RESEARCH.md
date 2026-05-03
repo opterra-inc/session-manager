@@ -480,17 +480,17 @@ function validatePath(rootCwd: string, requestedPath: string): string {
 
 Both A1 and A2 are near-certain based on Electron documentation (defaults since Electron 12), but exact Electron 39 behavior was not verified against the Electron 39 release notes. [ASSUMED -- based on Electron docs stating these are defaults since Electron 12/20]
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Does Electron 39 with sandbox:false + nodeIntegration:false allow any Node.js access in the renderer itself (not preload)?**
    - What we know: nodeIntegration defaults to false; sandbox:false gives preload full Node access; renderer is limited to contextBridge API
    - What's unclear: Whether sandbox:false alone (without nodeIntegration:true) leaks any Node.js APIs to the renderer's JS context
-   - Recommendation: For audit purposes, assume the worst case (renderer can access Node via preload bridge), which is confirmed by the 104 IPC channels. The practical attack surface is the same regardless.
+   - RESOLVED: For audit purposes, assume the worst case (renderer can access Node via preload bridge), which is confirmed by the 104 IPC channels. The practical attack surface is the same regardless.
 
 2. **Are there any IPC channels registered outside the handler files and notification-manager?**
    - What we know: All 104 preload channels map to handlers. The `session-status-manager.ts` and `title-generator.ts` push data to renderer but don't register new `ipcMain.handle` listeners.
    - What's unclear: Whether any dynamic handler registration exists at runtime
-   - Recommendation: The preload is authoritative. If a channel has no handler, `ipcRenderer.invoke` returns a rejected promise. This is not a security concern.
+   - RESOLVED: The preload is authoritative. If a channel has no handler, `ipcRenderer.invoke` returns a rejected promise. This is not a security concern.
 
 ## Validation Architecture
 
