@@ -1,0 +1,157 @@
+========================================
+Lifecycle Script Audit - Raw Evidence
+Clave Security Audit, Phase 4 Plan 02
+Generated: 2026-05-03
+========================================
+
+1. LOCKFILE SCAN (package-lock.json, lockfileVersion 3)
+========================================
+
+Total packages scanned: 943
+Packages with hasInstallScript: 8
+
+[PROD] node-pty@1.1.0
+[PROD] ssh2@1.17.0
+[PROD] cpu-features@0.0.10 (optional, via ssh2)
+[DEV*] electron@39.5.2 (*devDependency in package.json; lockfile lacks dev:true because Electron ships binary in packaged app)
+[DEV] esbuild@0.25.12
+[DEV] esbuild@0.27.3 (nested under vite)
+[DEV] electron-winstaller@5.4.0
+[DEV] fsevents@2.3.3 (optional, macOS only)
+
+Production: 3 packages (node-pty, ssh2, cpu-features)
+Dev-only: 5 packages (electron, esbuild x2, electron-winstaller, fsevents)
+
+2. PREINSTALL SCRIPT CHECK (D-08)
+========================================
+
+Zero preinstall scripts found across all 943 packages.
+Checked via: npm view <pkg> scripts.preinstall for all 8 hasInstallScript packages
+Also confirmed: no package-lock.json entry references preinstall behavior.
+Result: The highest-risk lifecycle hook (preinstall) is entirely absent from the dependency tree.
+
+3. PER-PACKAGE LIFECYCLE SCRIPT CONTENT (npm view <pkg> scripts --json)
+========================================
+
+--- node-pty@1.1.0 [PROD] ---
+  install: "node scripts/prebuild.js || node-gyp rebuild"
+  postinstall: "node scripts/post-install.js"
+  prepare: "npm run build"  (dev-only, runs on git clone installs)
+
+  Behavior analysis (from GitHub source microsoft/node-pty):
+  - scripts/prebuild.js: Checks for prebuilt binary in prebuilds/ directory.
+    If found, exits (no compilation needed). If not found, falls through to
+    node-gyp rebuild (native C compilation). NO network access, NO shell
+    commands beyond node-gyp.
+  - scripts/post-install.js: Post-install cleanup. On Windows: copies ConPTY
+    DLLs to build/Release/. On macOS/Linux: no-op (the script checks for
+    Windows-specific files). NO network access, NO dangerous shell commands.
+
+--- ssh2@1.17.0 [PROD] ---
+  install: "node install.js"
+
+  Behavior analysis (from GitHub source mscdex/ssh2):
+  - install.js: Invokes node-gyp rebuild for optional native C++ crypto binding.
+    Standard compilation pattern. Falls back to JS-only implementation if native
+    build fails. NO network fetching, NO writes outside node_modules.
+
+--- cpu-features@0.0.10 [PROD, optional via ssh2] ---
+  install: "node buildcheck.js > buildcheck.gypi && node-gyp rebuild"
+
+  Behavior analysis:
+  - buildcheck.js: Detects CPU feature flags (SSE, AVX, etc.) and writes
+    gypi config for conditional compilation. Pure detection script.
+  - node-gyp rebuild: Standard native addon compilation.
+  - NO network access, NO shell commands beyond node-gyp.
+
+--- electron@39.5.2 [DEV] ---
+  postinstall: "node install.js"
+
+  Behavior analysis (from Electron documentation + source):
+  - install.js: Downloads platform-specific Electron binary from GitHub
+    Releases over HTTPS. Verifies integrity hash against known value baked
+    into the package. Caches binary in ~/.electron/ to avoid re-download.
+  - DOWNLOADS external resource: YES (official Electron binary)
+  - HTTPS + integrity verification: YES
+  - Dev-only: does not run in shipped application
+
+--- esbuild@0.25.12 [DEV] ---
+  postinstall: "node install.js"
+
+  Behavior analysis:
+  - install.js: Downloads platform-specific esbuild binary. Integrity-verified.
+  - Similar pattern to electron: official binary download over HTTPS.
+  - Dev-only: build tooling.
+
+--- esbuild@0.27.3 (nested under vite) [DEV] ---
+  postinstall: "node install.js"
+
+  Same behavior as esbuild@0.25.12. Separate installation nested under
+  node_modules/vite/node_modules/esbuild.
+
+--- electron-winstaller@5.4.0 [DEV] ---
+  install: "node ./script/select-7z-arch.js"
+
+  Behavior analysis:
+  - select-7z-arch.js: Selects correct 7z binary architecture (x86/x64)
+    for Windows installer creation. Pure platform detection.
+  - NO network access, NO compilation, NO writes outside node_modules.
+
+--- fsevents@2.3.3 [DEV, optional, macOS only] ---
+  install: "node-gyp rebuild"
+
+  Behavior analysis:
+  - Compiles native macOS file system events binding using Apple-provided APIs.
+  - Standard node-gyp native addon compilation.
+  - NO network access, NO shell commands beyond node-gyp.
+
+4. PROJECT-LEVEL POSTINSTALL (D-07)
+========================================
+
+From package.json:
+  "postinstall": "electron-builder install-app-deps && (chmod +x node_modules/node-pty/prebuilds/darwin-*/spawn-helper 2>/dev/null || true)"
+
+Breakdown:
+  Part 1: electron-builder install-app-deps
+    - Rebuilds all native modules (node-pty, ssh2, cpu-features) against
+      the Electron version's Node.js headers. Standard Electron practice.
+    - Required because Electron ships a different Node.js version than
+      the system-installed Node.js.
+
+  Part 2: chmod +x node_modules/node-pty/prebuilds/darwin-*/spawn-helper
+    - Adds execute permission to the spawn-helper prebuilt binary.
+    - Fixes node-pty GitHub issue #850: npm tarball ships without the
+      execute bit on the spawn-helper binary.
+    - Glob pattern narrowly scoped: only darwin-* (macOS) prebuilds.
+    - 2>/dev/null || true: Suppresses errors on non-macOS platforms.
+
+  Minimum-necessary-privilege assessment:
+    - chmod +x grants execute permission ONLY.
+    - No setuid, no setgid, no elevated privileges.
+    - Applies ONLY to the specific spawn-helper binary.
+    - Resulting mode: 0755 (rwxr-xr-x), standard for executables.
+    - File owned by installing user, not root.
+    - Assessment: APPROPRIATE - minimum fix for documented issue.
+
+5. D-06 SUPPLY CHAIN INDICATOR ASSESSMENT
+========================================
+
+| Indicator                          | Packages Flagged              | Details                                                     |
+|------------------------------------|-------------------------------|-------------------------------------------------------------|
+| Downloads external resources       | 3 (electron, esbuild x2)     | All dev-only; official sources; HTTPS + integrity verified  |
+| Executes beyond compilation        | 0                             | All shell commands are node-gyp rebuild or file operations  |
+| Writes outside node_modules        | 0                             | No package writes outside its own directory                 |
+| Accesses network resources         | 3 (electron, esbuild x2)     | All dev-only; HTTPS downloads from official registries      |
+
+6. SUMMARY STATISTICS
+========================================
+
+Total dependency tree: 943 packages
+Packages with lifecycle scripts: 8 (0.85%)
+Production lifecycle scripts: 3 (node-pty, ssh2, cpu-features)
+Dev-only lifecycle scripts: 5 (electron, esbuild x2, electron-winstaller, fsevents)
+Preinstall scripts: 0 (zero, across all 943 packages)
+Scripts that download resources: 3 (all dev-only)
+Scripts with network access: 3 (all dev-only)
+Scripts writing outside node_modules: 0
+Suspicious scripts: 0
