@@ -68,7 +68,15 @@ Plans:
   2. All credential storage mechanisms are cataloged -- safeStorage platform limitations, plaintext tokens in config files, SSH key file handling -- with specific file paths and access controls
   3. Auto-updater version is verified against CVE-2024-39698, with downgrade protection, HTTPS enforcement, and signature verification status documented
   4. CSP headers are analyzed for completeness, all three `dangerouslySetInnerHTML` sites are traced to their data sources, and shiki HTML output chain is assessed for XSS viability
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+**Wave 1** *(both plans run in parallel -- zero file overlap)*
+- [ ] 03-01-PLAN.md -- OpenClaw WebSocket transport audit and credential storage audit (NET-01, NET-02)
+- [ ] 03-02-PLAN.md -- Auto-updater integrity audit and CSP + XSS chain assessment (NET-03, NET-04)
+
+**Cross-cutting constraints:**
+- Severity rating applies 1.5x multiplier from Phase 1 framework
+- All findings follow Phase 2 document structure (executive summary, chain trace, exploit scenario, severity rating, remediation)
 
 ### Phase 4: Defense-in-Depth
 **Goal**: Assess whether existing defenses (CSP, input sanitization, dependency management) meaningfully reduce the attack surface identified in Phases 2-3
@@ -116,7 +124,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 |-------|----------------|--------|-----------|
 | 1. Foundation -- Sandbox & IPC Surface | 2/2 | Complete | 2026-05-03 |
 | 2. Critical RCE Vectors | 4/4 | Complete | 2026-05-03 |
-| 3. Data Exposure & Network | 0/TBD | Not started | - |
+| 3. Data Exposure & Network | 0/2 | Planning complete | - |
 | 4. Defense-in-Depth | 0/TBD | Not started | - |
 | 5. Build Pipeline | 0/TBD | Not started | - |
 | 6. Differentiators | 0/TBD | Not started | - |
