@@ -48,10 +48,16 @@ Plans:
   5. Every T1 handler identified in Phase 1 has been traced end-to-end from renderer call site through preload to main-process privileged operation
 **Plans:** 4 plans
 Plans:
+**Wave 1**
 - [ ] 02-01-PLAN.md -- shell.openExternal and shell:openPath exploit chain audit (RCE-01)
 - [ ] 02-02-PLAN.md -- SSH command injection audit: ssh:exec, cd ${cwd}, privateKeyPath (RCE-02)
 - [ ] 02-03-PLAN.md -- PTY spawn chain audit: initialCommand, dangerousMode, .clave trust (RCE-03)
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 02-04-PLAN.md -- File handler path traversal audit and T1 coverage verification (RCE-04, IPC-04)
+
+**Cross-cutting constraints:**
+- Severity rating applies 1.5x multiplier from Phase 1 framework
 
 ### Phase 3: Data Exposure & Network
 **Goal**: Determine whether Clave leaks credentials, transmits sensitive data insecurely, or can be tricked into installing malicious updates
