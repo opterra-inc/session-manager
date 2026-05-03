@@ -39,7 +39,7 @@ Requirements for the complete security audit. Each maps to roadmap phases.
 
 - [x] **DIF-01**: Terminal output injection audit — xterm.js escape sequence analysis, bidirectional PTY data flow, control character handling
 - [x] **DIF-02**: Plugin system security audit — runtime loading from user-writable `~/.claude/plugins/`, code execution surface, trust model
-- [ ] **DIF-03**: Session data privacy audit — what terminal output/history is captured, where it's stored, who can access it
+- [x] **DIF-03**: Session data privacy audit — what terminal output/history is captured, where it's stored, who can access it
 
 ### Synthesis
 
@@ -98,7 +98,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SCH-04 | Phase 5: Build Pipeline | Complete |
 | DIF-01 | Phase 6: Differentiators | Complete |
 | DIF-02 | Phase 6: Differentiators | Complete |
-| DIF-03 | Phase 6: Differentiators | Pending |
+| DIF-03 | Phase 6: Differentiators | Complete |
 | SYN-01 | Phase 7: Synthesis & Verdict | Pending |
 | SYN-02 | Phase 7: Synthesis & Verdict | Pending |
 

@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 3: Data Exposure & Network** - Audit network transport, credential storage, and auto-updater integrity
 - [x] **Phase 4: Defense-in-Depth** - Assess CSP effectiveness, XSS chain viability, and supply chain hygiene
 - [x] **Phase 5: Build Pipeline** - Inspect Electron fuses, macOS entitlements, and build script integrity
-- [ ] **Phase 6: Differentiators** - Audit terminal injection, plugin trust model, and session data privacy
+- [x] **Phase 6: Differentiators** - Audit terminal injection, plugin trust model, and session data privacy
 - [ ] **Phase 7: Synthesis & Verdict** - Severity-rate all findings and produce the final safe/unsafe/conditional verdict
 
 ## Phase Details
@@ -127,7 +127,7 @@ Plans:
 **Wave 1** *(all three plans run in parallel -- zero file overlap)*
 - [x] 06-01-PLAN.md -- Terminal output injection audit: xterm.js escape sequence handling, bidirectional PTY data flow, compound chains with Phase 2 (DIF-01)
 - [x] 06-02-PLAN.md -- Plugin system trust model audit: inventory scanner analysis, read-only verification, Clave vs Claude Code responsibility (DIF-02)
-- [ ] 06-03-PLAN.md -- Session data privacy audit: 7 data capture mechanisms, storage locations, Anthropic API transmission, privacy scorecard (DIF-03)
+- [x] 06-03-PLAN.md -- Session data privacy audit: 7 data capture mechanisms, storage locations, Anthropic API transmission, privacy scorecard (DIF-03)
 
 **Cross-cutting constraints:**
 - 1.5x severity multiplier from Phase 1 framework applied where applicable (terminal injection compound chains); NOT applied to privacy concerns or read-only metadata scanning
@@ -155,5 +155,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 | 3. Data Exposure & Network | 2/2 | Complete | 2026-05-03 |
 | 4. Defense-in-Depth | 2/2 | Complete | 2026-05-03 |
 | 5. Build Pipeline | 2/2 | Complete | 2026-05-03 |
-| 6. Differentiators | 2/3 | In progress | - |
+| 6. Differentiators | 3/3 | Complete | 2026-05-03 |
 | 7. Synthesis & Verdict | 0/TBD | Not started | - |
