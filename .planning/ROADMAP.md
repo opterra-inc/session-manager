@@ -46,7 +46,12 @@ Plans:
   3. PTY spawn chain is traced from renderer input through `initialCommand` and `dangerousMode` flag to shell execution, with injection vectors identified
   4. Clave file handlers (`clave:read-file`, `clave:write-file`, `clave:read-image`) are audited for path traversal, with `validatePath()` bypass paths documented
   5. Every T1 handler identified in Phase 1 has been traced end-to-end from renderer call site through preload to main-process privileged operation
-**Plans**: TBD
+**Plans:** 4 plans
+Plans:
+- [ ] 02-01-PLAN.md -- shell.openExternal and shell:openPath exploit chain audit (RCE-01)
+- [ ] 02-02-PLAN.md -- SSH command injection audit: ssh:exec, cd ${cwd}, privateKeyPath (RCE-02)
+- [ ] 02-03-PLAN.md -- PTY spawn chain audit: initialCommand, dangerousMode, .clave trust (RCE-03)
+- [ ] 02-04-PLAN.md -- File handler path traversal audit and T1 coverage verification (RCE-04, IPC-04)
 
 ### Phase 3: Data Exposure & Network
 **Goal**: Determine whether Clave leaks credentials, transmits sensitive data insecurely, or can be tricked into installing malicious updates
@@ -104,7 +109,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation -- Sandbox & IPC Surface | 2/2 | Complete | 2026-05-03 |
-| 2. Critical RCE Vectors | 0/TBD | Not started | - |
+| 2. Critical RCE Vectors | 0/4 | Not started | - |
 | 3. Data Exposure & Network | 0/TBD | Not started | - |
 | 4. Defense-in-Depth | 0/TBD | Not started | - |
 | 5. Build Pipeline | 0/TBD | Not started | - |
