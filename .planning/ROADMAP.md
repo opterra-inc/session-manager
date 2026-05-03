@@ -88,7 +88,7 @@ Plans:
 **Plans:** 2 plans
 Plans:
 **Wave 1** *(both plans run in parallel -- zero file overlap)*
-- [ ] 04-01-PLAN.md -- npm dependency audit with contextual vulnerability classification (SCH-01)
+- [x] 04-01-PLAN.md -- npm dependency audit with contextual vulnerability classification (SCH-01)
 - [ ] 04-02-PLAN.md -- Postinstall and lifecycle script supply chain audit (SCH-02)
 
 **Cross-cutting constraints:**
@@ -134,7 +134,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 | 1. Foundation -- Sandbox & IPC Surface | 2/2 | Complete | 2026-05-03 |
 | 2. Critical RCE Vectors | 4/4 | Complete | 2026-05-03 |
 | 3. Data Exposure & Network | 2/2 | Complete | 2026-05-03 |
-| 4. Defense-in-Depth | 0/2 | Not started | - |
+| 4. Defense-in-Depth | 1/2 | In progress | - |
 | 5. Build Pipeline | 0/TBD | Not started | - |
 | 6. Differentiators | 0/TBD | Not started | - |
 | 7. Synthesis & Verdict | 0/TBD | Not started | - |
