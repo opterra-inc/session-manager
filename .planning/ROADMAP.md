@@ -31,7 +31,10 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Every IPC channel across all handler files is enumerated in a tiered inventory (T1: process spawn/file system/remote exec, T2: data read/config, T3: UI state)
   3. Sender origin verification (or lack thereof) is assessed for every handler, with specific code references showing whether `event.sender` is validated
   4. A severity multiplier framework is established that downstream phases reference when rating individual findings
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 01-01-PLAN.md -- Sandbox analysis and severity multiplier framework (IPC-02)
+- [ ] 01-02-PLAN.md -- Complete IPC channel inventory with tiering and sender verification assessment (IPC-01, IPC-03)
 
 ### Phase 2: Critical RCE Vectors
 **Goal**: Determine whether a compromised renderer can achieve arbitrary code execution on the host or connected remote machines by tracing every T1 handler end-to-end
@@ -100,7 +103,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation -- Sandbox & IPC Surface | 0/TBD | Not started | - |
+| 1. Foundation -- Sandbox & IPC Surface | 0/2 | Planned | - |
 | 2. Critical RCE Vectors | 0/TBD | Not started | - |
 | 3. Data Exposure & Network | 0/TBD | Not started | - |
 | 4. Defense-in-Depth | 0/TBD | Not started | - |
