@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Critical RCE Vectors** - Trace every T1 handler end-to-end for code execution and command injection paths
 - [x] **Phase 3: Data Exposure & Network** - Audit network transport, credential storage, and auto-updater integrity
 - [x] **Phase 4: Defense-in-Depth** - Assess CSP effectiveness, XSS chain viability, and supply chain hygiene
-- [ ] **Phase 5: Build Pipeline** - Inspect Electron fuses, macOS entitlements, and build script integrity
+- [x] **Phase 5: Build Pipeline** - Inspect Electron fuses, macOS entitlements, and build script integrity
 - [ ] **Phase 6: Differentiators** - Audit terminal injection, plugin trust model, and session data privacy
 - [ ] **Phase 7: Synthesis & Verdict** - Severity-rate all findings and produce the final safe/unsafe/conditional verdict
 
@@ -122,7 +122,17 @@ Plans:
   1. Terminal output injection risk is assessed -- xterm.js escape sequence handling, bidirectional PTY data flow, and control character filtering (or absence) documented
   2. Plugin system trust model is documented -- runtime loading from user-writable `~/.claude/plugins/`, code execution surface, and whether any sandboxing or integrity checking exists
   3. Session data privacy is assessed -- what terminal output/history is captured, storage locations, access controls, and whether sensitive data (passwords, tokens) appears in stored session data
-**Plans**: TBD
+**Plans:** 3 plans
+Plans:
+**Wave 1** *(all three plans run in parallel -- zero file overlap)*
+- [ ] 06-01-PLAN.md -- Terminal output injection audit: xterm.js escape sequence handling, bidirectional PTY data flow, compound chains with Phase 2 (DIF-01)
+- [ ] 06-02-PLAN.md -- Plugin system trust model audit: inventory scanner analysis, read-only verification, Clave vs Claude Code responsibility (DIF-02)
+- [ ] 06-03-PLAN.md -- Session data privacy audit: 7 data capture mechanisms, storage locations, Anthropic API transmission, privacy scorecard (DIF-03)
+
+**Cross-cutting constraints:**
+- 1.5x severity multiplier from Phase 1 framework applied where applicable (terminal injection compound chains); NOT applied to privacy concerns or read-only metadata scanning
+- All findings follow Phase 2-5 document structure (executive summary, analysis, severity rating, remediation)
+- Cross-reference Phase 2 PTY findings (RCE-01, RCE-03) for terminal injection compound chains
 
 ### Phase 7: Synthesis & Verdict
 **Goal**: Produce the final audit deliverable -- a severity-rated findings report with a clear safe/unsafe/conditional verdict backed by specific evidence
@@ -145,5 +155,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 | 3. Data Exposure & Network | 2/2 | Complete | 2026-05-03 |
 | 4. Defense-in-Depth | 2/2 | Complete | 2026-05-03 |
 | 5. Build Pipeline | 2/2 | Complete | 2026-05-03 |
-| 6. Differentiators | 0/TBD | Not started | - |
+| 6. Differentiators | 0/3 | Not started | - |
 | 7. Synthesis & Verdict | 0/TBD | Not started | - |
