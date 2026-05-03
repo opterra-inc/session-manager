@@ -71,7 +71,7 @@ Plans:
 **Plans:** 2 plans
 Plans:
 **Wave 1** *(both plans run in parallel -- zero file overlap)*
-- [ ] 03-01-PLAN.md -- OpenClaw WebSocket transport audit and credential storage audit (NET-01, NET-02)
+- [x] 03-01-PLAN.md -- OpenClaw WebSocket transport audit and credential storage audit (NET-01, NET-02)
 - [ ] 03-02-PLAN.md -- Auto-updater integrity audit and CSP + XSS chain assessment (NET-03, NET-04)
 
 **Cross-cutting constraints:**
@@ -124,7 +124,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 |-------|----------------|--------|-----------|
 | 1. Foundation -- Sandbox & IPC Surface | 2/2 | Complete | 2026-05-03 |
 | 2. Critical RCE Vectors | 4/4 | Complete | 2026-05-03 |
-| 3. Data Exposure & Network | 0/2 | Planning complete | - |
+| 3. Data Exposure & Network | 1/2 | Executing | - |
 | 4. Defense-in-Depth | 0/TBD | Not started | - |
 | 5. Build Pipeline | 0/TBD | Not started | - |
 | 6. Differentiators | 0/TBD | Not started | - |
