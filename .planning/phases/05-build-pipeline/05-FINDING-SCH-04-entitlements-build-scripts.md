@@ -308,3 +308,211 @@ Standard GitHub Releases publish provider. No custom upload endpoint, no third-p
 **npmRebuild: false** (line 54) -- disables npm rebuild during packaging. This is appropriate because native modules (node-pty) are pre-built via `postinstall`.
 
 **Assessment:** CLEAN. The absence of `afterSign`/`afterPack` hooks is itself the finding documented in SCH-03 (no fuse configuration occurs because there are no hooks to flip fuses). However, no malicious hooks exist -- the absence is a missed hardening opportunity, not a security weakness.
+
+---
+
+## 5. Severity Rating
+
+Per D-10 (CONTEXT.md), severity ratings are applied using the Phase 1 severity multiplier framework (01-SANDBOX-ANALYSIS.md).
+
+### 5.1 allow-dyld-environment-variables: MEDIUM
+
+**Base severity:** MEDIUM
+
+**1.5x multiplier applicability:** The 1.5x multiplier is **NOT applicable** to this finding. The multiplier applies when a vulnerability is triggered via renderer compromise (XSS -> IPC -> privileged operation). The `allow-dyld-environment-variables` entitlement is exploited by setting environment variables when launching the Clave binary -- this is a local-access attack by a separate threat actor, not a renderer-triggered chain. The attacker must already have code execution on the target machine to set `DYLD_INSERT_LIBRARIES` before launching Clave.
+
+**Final severity:** MEDIUM
+
+**Rationale:**
+- **Attack prerequisite:** Local code execution on the target machine. The attacker must be able to control the environment variables of the Clave process at launch time.
+- **Impact if exploited:** Arbitrary native code execution with all of Clave's TCC permissions (Documents, Downloads folder access). The injected code runs in the Clave process context with full access to the main process Node.js environment.
+- **Mitigating factors:** Requires pre-existing local access. macOS Gatekeeper provides some defense (quarantine attribute check on first launch). The absence of `disable-library-validation` means injected libraries must be code-signed, though ad-hoc signing trivially satisfies this.
+- **Compounding factors:** This finding compounds with SCH-03 RunAsNode fuse default. An attacker with local access has two independent LOTL vectors: DYLD injection (SCH-04) and RunAsNode abuse (SCH-03). Both exploit the same prerequisite (local access) but through different mechanisms.
+- **Electron's position:** Electron's official statement on RunAsNode CVEs acknowledges that local-access attacks "require the attacker to already have access to the machine." The same logic applies to DYLD injection.
+
+### 5.2 Build Script git add -A: LOW (Informational)
+
+**Base severity:** LOW
+
+**1.5x multiplier applicability:** NOT applicable. Build scripts run on the developer machine during the release process, not in the shipped application. This is consistent with Phase 4's assessment that the 1.5x multiplier does not apply to developer-time operations.
+
+**Final severity:** LOW
+
+**Rationale:**
+- The risk is accidental credential commitment via `git add -A` staging a `.env` file or other sensitive files
+- Mitigated by: `.gitignore` excludes `.env`; script runs on developer's own machine; preceded by `git merge --ff-only origin/main`
+- The script commits and pushes automatically (line 114: `git push origin main --follow-tags`), so the developer does not get a review step between commit and push
+- Practical risk is minimal but the pattern is contrary to best practices for automated release scripts
+
+### 5.3 Code Signing Configuration: POSITIVE Finding
+
+The code signing and notarization configuration is properly implemented:
+- Credentials excluded from source control via `.gitignore` and `electron-builder.yml` file exclusions
+- `notarize: true` enables Apple notarization
+- Hardened runtime defaults to `true` and is enforced by notarization requirement
+- 36+ successful releases confirm the pipeline works
+
+**Assessment:** This is a POSITIVE finding. No severity rating applies -- the configuration meets security best practices.
+
+### 5.4 Overall SCH-04 Severity: MEDIUM
+
+The overall finding is rated **MEDIUM** based on the single unnecessary entitlement with a local-access prerequisite. The build script concern is LOW (informational), and the code signing configuration is a positive finding. The MEDIUM rating reflects that `allow-dyld-environment-variables` is an unnecessary privilege escalation vector that should be removed, but its exploitation requires pre-existing local access.
+
+---
+
+## 6. Remediation
+
+### 6.1 Remove allow-dyld-environment-variables from Entitlements
+
+**Priority:** MEDIUM -- zero code changes required, only plist modification.
+
+Replace `build/entitlements.mac.plist` with the minimal entitlements file:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+  </dict>
+</plist>
+```
+
+**Impact:** None. Electron does not use DYLD environment variables for its operation. Removing this entitlement restores the hardened runtime's default DYLD protection, which strips `DYLD_INSERT_LIBRARIES` and other DYLD variables from the process environment.
+
+**Verification:** After building with the updated entitlements, verify:
+```bash
+codesign -d --entitlements :- dist/mac-universal/Clave.app
+```
+Expected output should show only `allow-jit` and `allow-unsigned-executable-memory`.
+
+### 6.2 Fix git add -A in release.sh
+
+**Priority:** LOW -- reduces accidental credential exposure risk.
+
+Replace line 84 in `scripts/release.sh`:
+
+**Current:**
+```bash
+git add -A
+```
+
+**Recommended:**
+```bash
+git add package.json package-lock.json
+```
+
+This limits staging to only the files modified by `npm version` (package.json and package-lock.json version bump), preventing accidental inclusion of sensitive files.
+
+### 6.3 Explicitly Set hardenedRuntime in electron-builder.yml
+
+**Priority:** LOW -- defense against configuration drift.
+
+Add to the `mac` section of `electron-builder.yml`:
+
+```yaml
+mac:
+  hardenedRuntime: true  # Explicit: Apple requires for notarization
+```
+
+Currently, `hardenedRuntime` relies on the electron-builder v26+ default. Explicitly setting it:
+1. Documents the security intent in the configuration file
+2. Prevents accidental disable if electron-builder changes defaults in a future major version
+3. Makes the security configuration auditable without requiring knowledge of electron-builder version-specific defaults
+
+---
+
+## 7. Build Hardening Scorecard
+
+This scorecard summarizes ALL build pipeline hardening mechanisms assessed across both Finding SCH-03 (Electron fuses) and Finding SCH-04 (entitlements, code signing, build scripts). It provides a single-table overview of Clave's build-time security posture for Phase 7 synthesis.
+
+| # | Mechanism | Status | Impact | Severity | Remediation |
+|---|-----------|--------|--------|----------|-------------|
+| 1 | RunAsNode fuse | DEFAULT (INSECURE) | `ELECTRON_RUN_AS_NODE=1` turns binary into Node.js runtime with TCC permissions | MEDIUM | Set `runAsNode: false` in `electronFuses` |
+| 2 | NODE_OPTIONS fuse | DEFAULT (INSECURE) | `NODE_OPTIONS=--require` injects code at startup | MEDIUM | Set `enableNodeOptionsEnvironmentVariable: false` |
+| 3 | Inspector fuse | DEFAULT (INSECURE) | `--inspect` opens debug port for remote code injection | MEDIUM | Set `enableNodeCliInspectArguments: false` |
+| 4 | ASAR integrity fuse | DEFAULT (INSECURE) | app.asar tampering enables persistent code injection; compounds with clave:write-file (RCE-04) | CRITICAL (1.5x) | Set `enableEmbeddedAsarIntegrityValidation: true` |
+| 5 | OnlyLoadAppFromAsar fuse | DEFAULT (INSECURE) | Electron loads from app/ directory if app.asar absent/corrupt | HIGH (1.5x) | Set `onlyLoadAppFromAsar: true` |
+| 6 | Cookie encryption fuse | DEFAULT (INSECURE) | Plaintext cookie store in userData | LOW | Set `enableCookieEncryption: true` |
+| 7 | Hardened runtime | ENABLED (via default) | macOS runtime protections active; DYLD stripping, library validation | POSITIVE | Explicitly set `hardenedRuntime: true` for clarity |
+| 8 | Code signing | CONFIGURED | Binary integrity verified; developer identity established | POSITIVE | Working (36+ releases shipped) |
+| 9 | Notarization | CONFIGURED | Apple malware scan passed; Gatekeeper approval for users | POSITIVE | Working (`notarize: true` in electron-builder.yml) |
+| 10 | allow-jit entitlement | REQUIRED | V8 JIT compilation; necessary for JavaScript performance | N/A | No change needed |
+| 11 | allow-unsigned-executable-memory entitlement | REQUIRED | V8/WASM writable+executable memory; necessary for Chromium | N/A | No change needed |
+| 12 | allow-dyld-environment-variables entitlement | UNNECESSARY | DYLD library injection enabled; bypasses hardened runtime DYLD protection | MEDIUM | Remove from `build/entitlements.mac.plist` |
+| 13 | Build script integrity | CLEAN | No malicious patterns; one minor `git add -A` concern | LOW | Replace `git add -A` with `git add package.json package-lock.json` |
+
+### Scorecard Summary
+
+**5 of 13 mechanisms are at insecure defaults** (fuses 1-5 + fuse 6): All six Electron fuses that should be hardened are at their insecure default states, representing a complete absence of fuse configuration in the build pipeline.
+
+**5 of 13 are properly configured** (mechanisms 7-9 + entitlements 10-11): Hardened runtime, code signing, and notarization are working correctly. The two required entitlements are present and justified.
+
+**2 require removal or change** (mechanisms 12-13): The unnecessary `allow-dyld-environment-variables` entitlement should be removed, and `git add -A` should be scoped to version-bump files only.
+
+**1 is defense-in-depth** (mechanism 6): Cookie encryption has low impact in Clave's context but should be enabled as part of the comprehensive fuse configuration.
+
+**All remediations are configuration-only -- zero code changes required.** The fuse configuration requires adding an `electronFuses` block to `electron-builder.yml` (documented in SCH-03 Section 7). The entitlement remediation requires removing one `<key>`/`<true/>` pair from the plist file. The build script fix requires changing one line in `release.sh`.
+
+### Source-Only Constraint Note
+
+Per D-01 (CONTEXT.md), this scorecard reflects build configuration analysis. The actual binary states of fuses and entitlements can be verified post-build with:
+
+```bash
+# Verify fuse states
+npx @electron/fuses read --app dist/mac-universal/Clave.app
+
+# Verify entitlements
+codesign -d --entitlements :- dist/mac-universal/Clave.app
+
+# Verify code signature
+codesign --verify --deep --strict --verbose=2 dist/mac-universal/Clave.app
+```
+
+These verification commands were NOT executed per the source-only audit constraint. The analysis documents what the build configuration should produce based on configuration file inspection.
+
+---
+
+## References
+
+### Source Files Analyzed
+
+| File | Lines | Relevant Content |
+|------|-------|-----------------|
+| `build/entitlements.mac.plist` | 1-12 | All 3 entitlements including unnecessary `allow-dyld-environment-variables` |
+| `electron-builder.yml` | 1-59 | Full packaging config: mac targets, signing, entitlementsInherit, notarize, extendInfo, publish |
+| `scripts/release.sh` | 1-127 | Release automation: .env sourcing, `git add -A`, build, tag, push, gh release |
+| `scripts/build-mac-local-test.sh` | 1-40 | Local test build with disabled signing/notarization |
+| `scripts/build-win.sh` | 1-37 | Windows build wrapper with no signing |
+| `package.json` (scripts) | 13-29 | Build scripts including postinstall, build:mac, release |
+
+### Cross-References
+
+| Document | Reference | How Used |
+|----------|-----------|----------|
+| `01-SANDBOX-ANALYSIS.md` (Phase 1) | 1.5x severity multiplier framework | Assessed applicability: NOT applicable to local-access entitlement attacks (consistent with SCH-03 assessment of RunAsNode/NODE_OPTIONS/inspector fuses) |
+| `05-FINDING-SCH-03-electron-fuses.md` (Phase 5) | Electron fuse audit, ASAR compound chain, electronFuses remediation | Combined with entitlement assessment for comprehensive build hardening scorecard |
+| `05-RESEARCH.md` (Phase 5) | Entitlements analysis, code signing assessment, build script findings | Research provided evidence base for this finding document |
+| `05-CONTEXT.md` (Phase 5) | Decisions D-01 through D-12 | All methodology decisions applied as documented |
+
+### STRIDE Threat Classification
+
+| Threat ID | Category | Component | Disposition |
+|-----------|----------|-----------|-------------|
+| T-05-05 | Elevation of Privilege | `allow-dyld-environment-variables` entitlement | mitigate -- remove from `build/entitlements.mac.plist` |
+| T-05-06 | Information Disclosure | `git add -A` in `release.sh` | accept -- LOW severity; mitigated by `.gitignore`; document remediation as improvement |
+| T-05-07 | Tampering | Code signing configuration | accept -- POSITIVE finding: properly configured with credentials excluded |
+
+### External Sources
+
+| Source | URL | Relevance |
+|--------|-----|-----------|
+| Kilian Valkhof -- Notarizing Electron Applications | https://kilianvalkhof.com/2019/electron/notarizing-your-electron-application/ | Minimum required entitlements for Electron: only allow-jit and allow-unsigned-executable-memory |
+| Electron Forge -- macOS Code Signing | https://www.electronforge.io/guides/code-signing/code-signing-macos | Minimal entitlements example confirming unnecessary entitlements |
+| macOS Entitlements Abuse | https://secret.club/2020/08/14/macos-entitlements.html | DYLD_INSERT_LIBRARIES attack vectors via allow-dyld-environment-variables |
+| electron-builder MacConfiguration | https://www.electron.build/electron-builder.Interface.MacConfiguration.html | hardenedRuntime default, entitlements auto-detection, entitlementsInherit |
+| Electron Statement on RunAsNode CVEs | https://www.electronjs.org/blog/statement-run-as-node-cves | Official position on local-access LOTL attack severity |
+| Apple Hardened Runtime Documentation | https://developer.apple.com/documentation/security/hardened-runtime | Hardened runtime protections including DYLD variable stripping |
