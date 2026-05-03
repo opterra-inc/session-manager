@@ -1,0 +1,497 @@
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
+import { useSessionStore } from '../../store/session-store'
+import { useAgentStore } from '../../store/agent-store'
+import { useLocationStore } from '../../store/location-store'
+import { FileTree } from '../files/FileTree'
+import { RemoteFileTree } from '../files/RemoteFileTree'
+import { GitStatusPanel, MultiRepoGitPanel } from './GitStatusPanel'
+import { MagicPullButton, MagicSyncButton, ViewModeToggle, PanelModeToggle, CollapseAllButton, JourneyButton } from './GitPanelControls'
+import { useMultiRepoStatus } from '../../hooks/use-multi-repo-status'
+import { useGitStatus } from '../../hooks/use-git-status'
+import { shortenPath } from '../../lib/utils'
+import { HelpPanel } from '../help/HelpPanel'
+import { QuestionMarkCircleIcon } from '@heroicons/react/24/outline'
+
+function getParentPaths(fullPath: string): { path: string; name: string }[] {
+  const homedir = fullPath.match(/^\/Users\/[^/]+/)?.[0] ?? ''
+  const parts = fullPath.split('/').filter(Boolean)
+  const result: { path: string; name: string }[] = []
+  for (let i = parts.length; i >= 1; i--) {
+    const p = '/' + parts.slice(0, i).join('/')
+    const name = p === homedir ? '~' : parts[i - 1]
+    result.push({ path: p, name })
+  }
+  result.push({ path: '/', name: '/' })
+  return result
+}
+
+export function SidePanel() {
+  const focusedSessionId = useSessionStore((s) => s.focusedSessionId)
+  const sessions = useSessionStore((s) => s.sessions)
+  const sidePanelTab = useSessionStore((s) => s.sidePanelTab)
+  const setSidePanelTab = useSessionStore((s) => s.setSidePanelTab)
+
+
+  const focusedSession = sessions.find((s) => s.id === focusedSessionId)
+  const sessionCwd = focusedSession?.cwd ?? null
+
+  // Determine if focused session is remote
+  const isRemoteSession = focusedSession?.sessionType === 'remote-terminal' ||
+    focusedSession?.sessionType === 'remote-claude' ||
+    focusedSession?.sessionType === 'agent'
+  const remoteLocationId = isRemoteSession ? focusedSession?.locationId : undefined
+
+  // For agent sessions, resolve cwd from agent store if session cwd is empty
+  const agentCwd = useMemo(() => {
+    if (focusedSession?.sessionType !== 'agent' || !focusedSession.agentId) return null
+    const agent = useAgentStore.getState().agents.find((a) => a.id === focusedSession.agentId)
+    return agent?.cwd ?? null
+  }, [focusedSession?.sessionType, focusedSession?.agentId])
+
+  const effectiveCwd = isRemoteSession ? (sessionCwd || agentCwd || '~') : sessionCwd
+
+  // Resolve location name for remote sessions
+  const locationName = useMemo(() => {
+    if (!remoteLocationId) return null
+    return useLocationStore.getState().locations.find((l) => l.id === remoteLocationId)?.name ?? null
+  }, [remoteLocationId])
+
+  const prevTabRef = useRef<'files' | 'git'>('files')
+  const [customCwd, _setCustomCwd] = useState<string | null>(null)
+  const navMapRef = useRef(new Map<string, string>())        // sessionId -> current customCwd
+  const navStackRef = useRef(new Map<string, string[]>())    // sessionId -> back stack
+  const prevSessionIdRef = useRef(focusedSessionId)
+  const [canGoBack, setCanGoBack] = useState(false)
+  const [pathMenuOpen, setPathMenuOpen] = useState(false)
+  const pathButtonRef = useRef<HTMLButtonElement>(null)
+  const pathMenuRef = useRef<HTMLDivElement>(null)
+
+  const updateCanGoBack = useCallback(() => {
+    if (!focusedSessionId) { setCanGoBack(false); return }
+    const stack = navStackRef.current.get(focusedSessionId)
+    setCanGoBack(!!stack && stack.length > 0)
+  }, [focusedSessionId])
+
+  // Navigate forward — pushes current cwd onto the back stack
+  const setCustomCwd = useCallback(
+    (path: string | null) => {
+      if (focusedSessionId) {
+        if (path) {
+          // Push current location onto the back stack before navigating
+          const currentCwd = customCwd ?? sessionCwd
+          if (currentCwd && currentCwd !== path) {
+            const stack = navStackRef.current.get(focusedSessionId) ?? []
+            stack.push(currentCwd)
+            navStackRef.current.set(focusedSessionId, stack)
+          }
+          navMapRef.current.set(focusedSessionId, path)
+        } else {
+          // Reset to root — clear everything
+          navStackRef.current.delete(focusedSessionId)
+          navMapRef.current.delete(focusedSessionId)
+        }
+      }
+      _setCustomCwd(path)
+      updateCanGoBack()
+    },
+    [focusedSessionId, customCwd, sessionCwd, updateCanGoBack]
+  )
+
+  // Navigate back — pops from the stack
+  const goBack = useCallback(() => {
+    if (!focusedSessionId) return
+    const stack = navStackRef.current.get(focusedSessionId)
+    if (!stack || stack.length === 0) return
+    const prev = stack.pop()!
+    if (stack.length === 0) navStackRef.current.delete(focusedSessionId)
+    const newCwd = prev === sessionCwd ? null : prev
+    _setCustomCwd(newCwd)
+    if (newCwd) {
+      navMapRef.current.set(focusedSessionId, newCwd)
+    } else {
+      navMapRef.current.delete(focusedSessionId)
+    }
+    updateCanGoBack()
+  }, [focusedSessionId, sessionCwd, updateCanGoBack])
+
+  // Restore from nav map when focused session changes
+  useEffect(() => {
+    if (focusedSessionId !== prevSessionIdRef.current) {
+      prevSessionIdRef.current = focusedSessionId
+      const saved = focusedSessionId ? navMapRef.current.get(focusedSessionId) ?? null : null
+      _setCustomCwd(saved)
+      updateCanGoBack()
+    }
+  }, [focusedSessionId, updateCanGoBack])
+
+  const cwd = customCwd ?? sessionCwd
+  const isCustom = customCwd !== null
+
+  // Force files tab for remote sessions
+  const effectiveTab = isRemoteSession ? 'files' : sidePanelTab
+  const isGitTabActive = effectiveTab === 'git'
+  const multiRepo = useMultiRepoStatus(cwd, isGitTabActive)
+
+  // Single-repo git status — used for branch badge in path row
+  const isSingleRepo = isGitTabActive && multiRepo.result.mode === 'single'
+  const singleRepoGit = useGitStatus(isSingleRepo ? cwd : null, isSingleRepo)
+
+  // Compute repo paths for MagicSync across all git modes
+  const allRepoPaths = useMemo(() => {
+    if (multiRepo.result.mode === 'multi') return multiRepo.result.repos.map((r) => r.path)
+    if (isSingleRepo && cwd) return [cwd]
+    return []
+  }, [multiRepo.result, isSingleRepo, cwd])
+
+  const gitRefresh = useCallback(() => {
+    if (multiRepo.result.mode === 'multi') multiRepo.refresh()
+    if (isSingleRepo) singleRepoGit.refresh()
+  }, [multiRepo, isSingleRepo, singleRepoGit])
+
+  const displayPath = useMemo(() => {
+    if (!cwd) return ''
+    return shortenPath(cwd)
+  }, [cwd])
+
+  const handleChangeFolder = useCallback(async () => {
+    const folderPath = await window.electronAPI?.openFolderDialog()
+    if (folderPath) {
+      setCustomCwd(folderPath)
+    }
+  }, [setCustomCwd])
+
+  const handleResetFolder = useCallback(() => {
+    setCustomCwd(null)
+  }, [setCustomCwd])
+
+  const handleNavigateToFolder = useCallback(
+    (absolutePath: string) => {
+      setCustomCwd(absolutePath)
+    },
+    [setCustomCwd]
+  )
+
+  // Are we navigated into a subfolder of the session's cwd?
+  const isNavigatedSubfolder = !!(
+    cwd && sessionCwd && cwd !== sessionCwd && cwd.startsWith(sessionCwd + '/')
+  )
+
+  // Breadcrumb segments when navigated into a subfolder
+  const breadcrumbSegments = useMemo(() => {
+    if (!isNavigatedSubfolder || !sessionCwd || !cwd) return []
+    const sessionFolderName = sessionCwd.split('/').pop() ?? sessionCwd
+    const relativePath = cwd.slice(sessionCwd.length + 1)
+    const parts = relativePath.split('/')
+    const segments: { label: string; path: string }[] = [
+      { label: sessionFolderName, path: sessionCwd }
+    ]
+    for (let i = 0; i < parts.length; i++) {
+      segments.push({
+        label: parts[i],
+        path: sessionCwd + '/' + parts.slice(0, i + 1).join('/')
+      })
+    }
+    return segments
+  }, [isNavigatedSubfolder, sessionCwd, cwd])
+
+  const parentPaths = useMemo(() => {
+    if (!cwd) return []
+    return getParentPaths(cwd)
+  }, [cwd])
+
+  // Close path menu on outside click or Escape
+  useEffect(() => {
+    if (!pathMenuOpen) return
+    const handleClick = (e: MouseEvent) => {
+      if (
+        pathMenuRef.current &&
+        !pathMenuRef.current.contains(e.target as Node) &&
+        pathButtonRef.current &&
+        !pathButtonRef.current.contains(e.target as Node)
+      ) {
+        setPathMenuOpen(false)
+      }
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPathMenuOpen(false)
+    }
+    document.addEventListener('mousedown', handleClick)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClick)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [pathMenuOpen])
+
+  return (
+    <div className="flex flex-col h-full bg-surface-50">
+      {/* Header — drag region for window movement, interactive children opt out */}
+      <div
+        className="flex flex-col border-b border-border-subtle flex-shrink-0"
+        style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
+      >
+        {/* Row 1: Back button + centered segmented control */}
+        <div className="flex items-center px-3 pt-3 pb-1.5">
+          {/* Back button — fixed width so the segmented control stays centered */}
+          <div className="w-6 flex-shrink-0" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
+            {canGoBack && (
+              <button
+                onClick={goBack}
+                className="w-6 h-6 flex items-center justify-center rounded text-text-tertiary hover:text-text-primary hover:bg-surface-200 transition-colors"
+                title="Go back"
+              >
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <path d="M7.5 2.5L4 6l3.5 3.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            )}
+          </div>
+          <div className="flex-1 flex justify-center">
+          <div
+            className="flex items-center bg-surface-100 rounded p-0.5 gap-0.5"
+            style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+          >
+            <button
+              onClick={() => setSidePanelTab('files')}
+              className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium transition-colors ${
+                effectiveTab === 'files'
+                  ? 'bg-surface-200 text-text-primary'
+                  : 'text-text-tertiary hover:text-text-secondary'
+              }`}
+            >
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M6.5 1H3a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1h4.5a1 1 0 0 0 1-1V2.5L6.5 1Z" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round" />
+                <path d="M4.5 9.5V10a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1V4.5a1 1 0 0 0-1-1h-.5" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Files
+            </button>
+            {!isRemoteSession && (
+              <button
+                onClick={() => setSidePanelTab('git')}
+                className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium transition-colors ${
+                  effectiveTab === 'git'
+                    ? 'bg-surface-200 text-text-primary'
+                    : 'text-text-tertiary hover:text-text-secondary'
+                }`}
+              >
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <circle cx="6" cy="1.5" r="1.25" stroke="currentColor" strokeWidth="1.1" />
+                  <circle cx="3" cy="10.5" r="1.25" stroke="currentColor" strokeWidth="1.1" />
+                  <circle cx="9" cy="10.5" r="1.25" stroke="currentColor" strokeWidth="1.1" />
+                  <path d="M6 2.75v3.5" stroke="currentColor" strokeWidth="1.1" />
+                  <path d="M6 6.25L3 9.25" stroke="currentColor" strokeWidth="1.1" />
+                  <path d="M6 6.25l3 3" stroke="currentColor" strokeWidth="1.1" />
+                </svg>
+                Git
+              </button>
+            )}
+          </div>
+          </div>
+          <div className="w-6 flex-shrink-0" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
+            <button
+              onClick={() => {
+                if (effectiveTab === 'help') {
+                  setSidePanelTab(prevTabRef.current)
+                } else {
+                  prevTabRef.current = sidePanelTab === 'help' ? 'files' : sidePanelTab as 'files' | 'git'
+                  setSidePanelTab('help')
+                }
+              }}
+              className={`w-6 h-6 flex items-center justify-center rounded transition-colors ${
+                effectiveTab === 'help'
+                  ? 'text-accent bg-accent/10'
+                  : 'text-text-tertiary hover:text-text-secondary hover:bg-surface-200'
+              }`}
+              title={effectiveTab === 'help' ? 'Close help' : 'Help'}
+            >
+              <QuestionMarkCircleIcon className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Row 2: Left-aligned path display + optional branch badge */}
+        {effectiveTab !== 'help' && <div className="relative flex items-center gap-1.5 px-3 pb-2">
+          <div className="flex-1 min-w-0">
+            {isRemoteSession && locationName ? (
+              <div
+                className="flex items-center gap-1.5 text-xs font-medium text-text-secondary truncate"
+                style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+              >
+                <span className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0" />
+                <span className="truncate">{locationName}</span>
+                {effectiveCwd && (
+                  <>
+                    <span className="text-text-tertiary">:</span>
+                    <span className="text-text-tertiary truncate">{effectiveCwd}</span>
+                  </>
+                )}
+              </div>
+            ) : isNavigatedSubfolder ? (
+              <div
+                className="flex items-center gap-0.5 text-xs font-medium min-w-0 overflow-hidden"
+                style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+                onDoubleClick={() => setCustomCwd(null)}
+                title="Double-click to reset to session folder"
+              >
+                {breadcrumbSegments.map((seg, i) => (
+                  <span key={seg.path} className="flex items-center min-w-0">
+                    {i > 0 && (
+                      <span className="text-text-tertiary mx-0.5 flex-shrink-0">/</span>
+                    )}
+                    <button
+                      onClick={() => {
+                        if (seg.path === sessionCwd) {
+                          setCustomCwd(null)
+                        } else {
+                          setCustomCwd(seg.path)
+                        }
+                      }}
+                      className={`truncate hover:text-text-primary transition-colors ${
+                        i === breadcrumbSegments.length - 1
+                          ? 'text-text-primary'
+                          : 'text-text-tertiary hover:underline'
+                      }`}
+                    >
+                      {seg.label}
+                    </button>
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <>
+                <button
+                  ref={pathButtonRef}
+                  onClick={() => cwd && setPathMenuOpen((v) => !v)}
+                  style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
+                  className="max-w-full text-left text-xs text-text-secondary font-medium truncate hover:text-text-primary cursor-pointer transition-colors"
+                  title={cwd ?? ''}
+                >
+                  {displayPath}
+                </button>
+                {pathMenuOpen && parentPaths.length > 0 && (
+                  <div
+                    ref={pathMenuRef}
+                    className="fixed z-50 min-w-[180px] max-w-[320px] max-h-[60vh] overflow-y-auto py-1 bg-surface-100 border border-border rounded-lg shadow-xl"
+                    style={{
+                      top: (pathButtonRef.current?.getBoundingClientRect().bottom ?? 0) + 4,
+                      right:
+                        document.documentElement.clientWidth -
+                        (pathButtonRef.current?.getBoundingClientRect().right ?? 0)
+                    }}
+                  >
+                    {parentPaths.map((item) => (
+                      <button
+                        key={item.path}
+                        onClick={() => {
+                          setCustomCwd(item.path)
+                          setPathMenuOpen(false)
+                        }}
+                        className={`w-full flex items-center gap-2 px-3 py-1.5 text-xs font-medium hover:bg-surface-200 transition-colors ${
+                          item.path === cwd ? 'text-accent' : 'text-text-primary'
+                        }`}
+                      >
+                        <svg
+                          width="12"
+                          height="12"
+                          viewBox="0 0 12 12"
+                          fill="none"
+                          className="flex-shrink-0"
+                        >
+                          <path
+                            d="M1.5 2.5a1 1 0 0 1 1-1h2.172a1 1 0 0 1 .707.293L6.5 2.914a1 1 0 0 0 .707.293H9.5a1 1 0 0 1 1 1v5.293a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1V2.5Z"
+                            stroke="currentColor"
+                            strokeWidth="1.1"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        <span className="truncate">{item.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+
+        </div>}
+      </div>
+
+      {/* Shared git toolbar — branch on left, controls on right */}
+      {isGitTabActive && !isRemoteSession && multiRepo.result.mode !== 'none' && multiRepo.result.mode !== 'loading' && (
+        <div className="flex items-center gap-1.5 px-3 py-1 border-b border-border-subtle flex-shrink-0">
+          {/* Branch name (single-repo only) */}
+          {isSingleRepo && singleRepoGit.status?.branch && (
+            <span className="flex items-center gap-1 text-xs text-text-secondary truncate min-w-0">
+              <svg width="10" height="10" viewBox="0 0 12 12" fill="none" className="flex-shrink-0 text-text-tertiary">
+                <circle cx="6" cy="2.5" r="1.5" stroke="currentColor" strokeWidth="1.2" />
+                <circle cx="6" cy="9.5" r="1.5" stroke="currentColor" strokeWidth="1.2" />
+                <path d="M6 4v4" stroke="currentColor" strokeWidth="1.2" />
+              </svg>
+              <span className="truncate">{singleRepoGit.status.branch}</span>
+              {singleRepoGit.status.ahead > 0 && (
+                <span className="text-green-400 text-[10px] flex-shrink-0">{'\u2191'}{singleRepoGit.status.ahead}</span>
+              )}
+              {singleRepoGit.status.behind > 0 && (
+                <span className="text-orange-400 text-[10px] flex-shrink-0">{'\u2193'}{singleRepoGit.status.behind}</span>
+              )}
+            </span>
+          )}
+          <span className="flex-1" />
+          <MagicPullButton repoPaths={allRepoPaths} onDone={gitRefresh} />
+          <MagicSyncButton repoPaths={allRepoPaths} onDone={gitRefresh} />
+          {isSingleRepo && cwd && (
+            <JourneyButton cwd={cwd} repoName={cwd.split('/').pop() ?? cwd} />
+          )}
+          <PanelModeToggle />
+          <ViewModeToggle />
+          <CollapseAllButton />
+        </div>
+      )}
+
+      {/* Active tab content */}
+      {effectiveTab === 'help' ? (
+        <HelpPanel />
+      ) : isRemoteSession && remoteLocationId && effectiveCwd && effectiveCwd !== '' && effectiveCwd !== '~' && effectiveCwd.startsWith('/') ? (
+        <RemoteFileTree locationId={remoteLocationId} cwd={effectiveCwd} />
+      ) : isRemoteSession ? (
+        <div className="flex-1 flex items-center justify-center px-3">
+          <span className="text-xs text-text-tertiary text-center">No working directory</span>
+        </div>
+      ) : (
+        <>
+          {/* Keep FileTree mounted across tab switches so folder expansion state is preserved */}
+          <div className={sidePanelTab === 'files' ? 'flex flex-col flex-1 min-h-0' : 'hidden'}>
+            <FileTree
+              cwd={cwd}
+              isCustom={isCustom}
+              onChangeFolder={handleChangeFolder}
+              onResetFolder={handleResetFolder}
+              onNavigateToFolder={handleNavigateToFolder}
+            />
+          </div>
+          {sidePanelTab === 'git' && (
+            multiRepo.result.mode === 'multi' ? (
+              <MultiRepoGitPanel
+                repos={multiRepo.result.repos}
+                rootPath={multiRepo.hasNestedRepos ? cwd : null}
+                refresh={multiRepo.refresh}
+              />
+            ) : multiRepo.result.mode === 'none' ? (
+              <div className="flex-1 flex items-center justify-center px-3">
+                <span className="text-xs text-text-tertiary text-center">Not a git repository</span>
+              </div>
+            ) : (
+              <GitStatusPanel
+                cwd={cwd}
+                isActive={isGitTabActive}
+                filterPrefix={isNavigatedSubfolder ? cwd : null}
+                externalStatus={singleRepoGit.status}
+                externalRefresh={singleRepoGit.refresh}
+              />
+            )
+          )}
+        </>
+      )}
+    </div>
+  )
+}

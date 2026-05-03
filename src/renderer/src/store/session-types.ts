@@ -1,0 +1,193 @@
+export type Theme = 'dark' | 'light' | 'coffee'
+
+export type AppIcon = 'dark' | 'light' | 'claude'
+
+export type ActivityStatus = 'active' | 'idle' | 'ended'
+
+export type SessionType = 'local' | 'remote-terminal' | 'remote-claude' | 'agent'
+
+export type GroupTerminalColor =
+  | 'black'
+  | 'green'
+  | 'teal'
+  | 'blue'
+  | 'purple'
+  | 'yellow'
+  | 'pink'
+  | 'red'
+  | (string & {})
+
+export const GROUP_TERMINAL_COLORS: GroupTerminalColor[] = [
+  'black',
+  'green',
+  'teal',
+  'blue',
+  'purple',
+  'yellow',
+  'pink',
+  'red'
+]
+
+export const TERMINAL_COLOR_VALUES: Record<string, string> = {
+  black: '#95979c',
+  green: '#4cb782',
+  teal: '#53b7c5',
+  blue: '#5e6ad2',
+  purple: '#8b95a8',
+  yellow: '#e8b931',
+  pink: '#db8b4e',
+  red: '#d45461'
+}
+
+/** Resolve a color name or custom hex string to its hex value */
+export function resolveColorHex(color: GroupTerminalColor | null | undefined): string | undefined {
+  if (!color) return undefined
+  if (color in TERMINAL_COLOR_VALUES) return TERMINAL_COLOR_VALUES[color]
+  if (color.startsWith('#')) return color
+  return undefined
+}
+
+export type GroupTerminalIcon =
+  | 'terminal'
+  | 'fire'
+  | 'bolt'
+  | 'rocket'
+  | 'eye'
+  | 'globe'
+  | 'cube'
+  | 'heart'
+  | 'star'
+  | 'user'
+  | 'shield'
+  | 'wrench'
+  | 'beaker'
+  | 'cpu'
+  | 'signal'
+  | 'bug'
+  | 'sparkles'
+  | 'cloud'
+
+export const GROUP_TERMINAL_ICONS: GroupTerminalIcon[] = [
+  'terminal',
+  'fire',
+  'bolt',
+  'rocket',
+  'eye',
+  'globe',
+  'cube',
+  'heart',
+  'star',
+  'user',
+  'shield',
+  'wrench',
+  'beaker',
+  'cpu',
+  'signal',
+  'bug',
+  'sparkles',
+  'cloud'
+]
+
+export interface GroupTerminalConfig {
+  id: string
+  command: string
+  commandMode: 'prefill' | 'auto'
+  color: GroupTerminalColor
+  icon?: GroupTerminalIcon
+  cwd?: string | null
+  autoLaunchLocalhost?: boolean
+  sessionId: string | null
+}
+
+export type ServerStatus = 'running' | 'stopped' | 'starting' | null
+
+export interface Session {
+  id: string
+  cwd: string
+  folderName: string
+  name: string
+  alive: boolean
+  activityStatus: ActivityStatus
+  promptWaiting: string | null
+  claudeMode: boolean
+  geminiMode: boolean
+  dangerousMode: boolean
+  claudeSessionId: string | null
+  locationId?: string
+  shellId?: string
+  sessionType: SessionType
+  agentId?: string
+  detectedUrl: string | null
+  serverStatus: ServerStatus
+  serverCommand: string | null
+  hasUnseenActivity: boolean
+  userRenamed: boolean
+  planFilePath: string | null
+}
+
+export interface SessionGroup {
+  id: string
+  name: string
+  sessionIds: string[]
+  collapsed: boolean
+  cwd: string | null
+  terminals: GroupTerminalConfig[]
+  color?: GroupTerminalColor | null
+}
+
+export interface FileTabDiffInfo {
+  type: 'working' | 'commit'
+  cwd: string
+  file: string
+  staged: boolean
+  fileStatus: string
+  hash: string | null
+}
+
+export interface FileTab {
+  id: string
+  filePath: string
+  name: string
+  kind?: 'file' | 'diff'
+  diff?: FileTabDiffInfo
+}
+
+export type ActiveView = 'terminals' | 'board' | 'usage' | 'settings' | 'agents' | 'history' | 'journal'
+
+export interface PinnedGroupSession {
+  cwd: string
+  name: string
+  claudeMode: boolean
+  geminiMode: boolean
+  dangerousMode: boolean
+}
+
+export interface PinnedGroupTerminal {
+  command: string
+  commandMode: 'prefill' | 'auto'
+  color: GroupTerminalColor
+  icon?: GroupTerminalIcon
+  cwd?: string | null
+  autoLaunchLocalhost?: boolean
+  persistent?: boolean
+}
+
+export interface PinnedGroup {
+  id: string
+  name: string
+  cwd: string | null
+  color: GroupTerminalColor | null
+  sessions: PinnedGroupSession[]
+  terminals: PinnedGroupTerminal[]
+  createdAt: number
+  filePath?: string | null
+  rootDir?: string | null  // Root dir for resolving paths (null = file's parent dir)
+  groupIndex?: number  // Position in multi-group .clave file (0-based)
+  toolbar?: boolean    // Show this group's terminals as toolbar quick-actions
+  logo?: string | null // Absolute path to logo image
+  category?: string | null // Category label for organizing pins in the sidebar
+  discoveredBy?: string | null // filePath of workspace that auto-discovered this pin
+  // Runtime state (not persisted)
+  activeGroupId: string | null
+  visible: boolean
+}

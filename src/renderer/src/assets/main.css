@@ -1,0 +1,497 @@
+@import "tailwindcss";
+@import "@fontsource/geist-sans/400.css";
+@import "@fontsource/geist-sans/500.css";
+@import "@fontsource/geist-sans/600.css";
+
+@theme {
+  --color-surface-0: var(--surface-0);
+  --color-surface-50: var(--surface-50);
+  --color-surface-100: var(--surface-100);
+  --color-surface-200: var(--surface-200);
+  --color-surface-300: var(--surface-300);
+  --color-surface-400: var(--surface-400);
+
+  --color-border: var(--border-color);
+  --color-border-subtle: var(--border-subtle-color);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+
+  --color-accent: #5e6ad2;
+  --color-accent-hover: #6e79dd;
+
+  --color-wellbeing-gentle: oklch(0.75 0.15 85);
+  --color-wellbeing-gentle-bg: oklch(0.25 0.03 85);
+  --color-wellbeing-gentle-border: oklch(0.4 0.06 85);
+  --color-wellbeing-strong: oklch(0.7 0.15 50);
+  --color-wellbeing-strong-bg: oklch(0.25 0.03 50);
+  --color-wellbeing-strong-border: oklch(0.4 0.06 50);
+
+  /* shadcn semantic aliases */
+  --color-background: var(--surface-0);
+  --color-foreground: var(--text-primary);
+  --color-popover: var(--surface-100);
+  --color-popover-foreground: var(--text-primary);
+  --color-muted: var(--surface-200);
+  --color-muted-foreground: var(--text-secondary);
+  --color-accent-shadcn: var(--surface-200);
+  --color-accent-foreground: var(--text-primary);
+  --color-destructive: #ef4444;
+  --color-ring: #5e6ad2;
+  --radius: 0.5rem;
+
+  --color-status-working: #3b82f6;
+  --color-status-ready: #22c55e;
+  --color-status-waiting: #f59e0b;
+  --color-status-inactive: #6b7280;
+
+  /* Journal project colors (dark theme) */
+  --journal-active-bg: rgba(34, 197, 94, 0.1);
+  --journal-active-border: rgba(34, 197, 94, 0.2);
+  --journal-active-dot: #22c55e;
+  --journal-active-text: #4ade80;
+  --journal-project-1: #c084fc;
+  --journal-project-2: #22d3ee;
+  --journal-project-3: #fbbf24;
+  --journal-project-4: #4ade80;
+  --journal-project-5: #f472b6;
+  --journal-project-6: #60a5fa;
+  --journal-project-7: #fb923c;
+  --journal-project-8: #f87171;
+
+  --font-sans: "Geist Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.2, 0, 0, 1);
+
+  --animate-fade-in: fade-in 150ms var(--ease-out-expo);
+}
+
+/* Dark theme (default) */
+:root {
+  --surface-0: #000000;
+  --surface-50: #0a0a0a;
+  --surface-100: #111111;
+  --surface-200: #1a1a1a;
+  --surface-300: #222222;
+  --surface-400: #2a2a2a;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --border-subtle-color: rgba(255, 255, 255, 0.06);
+  --text-primary: rgba(255, 255, 255, 0.95);
+  --text-secondary: rgba(255, 255, 255, 0.6);
+  --text-tertiary: rgba(255, 255, 255, 0.4);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.1);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.2);
+  --danger-toggle-bg: rgba(255, 255, 255, 0.08);
+  --danger-toggle-active: rgba(229, 64, 64, 0.18);
+  --danger-toggle-glow: rgba(229, 64, 64, 0.25);
+  --danger-toggle-icon: #e54040;
+  --claude-toggle-bg: rgba(255, 255, 255, 0.08);
+  --claude-toggle-active: rgba(217, 119, 87, 0.18);
+  --claude-toggle-glow: rgba(217, 119, 87, 0.25);
+  --heatmap-0: #161616;
+  --heatmap-1: rgba(94, 106, 210, 0.3);
+  --heatmap-2: rgba(94, 106, 210, 0.5);
+  --heatmap-3: rgba(94, 106, 210, 0.7);
+  --heatmap-4: rgba(94, 106, 210, 0.95);
+}
+
+/* Light theme — Linear-inspired warm grays */
+[data-theme="light"] {
+  --surface-0: #fbfbf9;
+  --surface-50: #f5f4f2;
+  --surface-100: #eeedeb;
+  --surface-200: #e4e3e0;
+  --surface-300: #d7d6d3;
+  --surface-400: #c9c8c5;
+  --border-color: rgba(0, 0, 0, 0.1);
+  --border-subtle-color: rgba(0, 0, 0, 0.05);
+  --text-primary: #1b1b18;
+  --text-secondary: #6c6c65;
+  --text-tertiary: #9b9b94;
+  --scrollbar-thumb: rgba(0, 0, 0, 0.12);
+  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.22);
+  --danger-toggle-bg: rgba(0, 0, 0, 0.05);
+  --danger-toggle-active: rgba(220, 53, 69, 0.14);
+  --danger-toggle-glow: rgba(220, 53, 69, 0.17);
+  --danger-toggle-icon: #dc3545;
+  --claude-toggle-bg: rgba(0, 0, 0, 0.05);
+  --claude-toggle-active: rgba(217, 119, 87, 0.14);
+  --claude-toggle-glow: rgba(217, 119, 87, 0.17);
+  --heatmap-0: #e4e3e0;
+  --heatmap-1: rgba(94, 106, 210, 0.2);
+  --heatmap-2: rgba(94, 106, 210, 0.4);
+  --heatmap-3: rgba(94, 106, 210, 0.65);
+  --heatmap-4: rgba(94, 106, 210, 0.9);
+  --color-wellbeing-gentle: oklch(0.55 0.15 85);
+  --color-wellbeing-gentle-bg: oklch(0.95 0.03 85);
+  --color-wellbeing-gentle-border: oklch(0.8 0.08 85);
+  --color-wellbeing-strong: oklch(0.5 0.15 50);
+  --color-wellbeing-strong-bg: oklch(0.95 0.03 50);
+  --color-wellbeing-strong-border: oklch(0.8 0.08 50);
+  --journal-active-bg: rgba(22, 163, 74, 0.08);
+  --journal-active-border: rgba(22, 163, 74, 0.15);
+  --journal-active-dot: #16a34a;
+  --journal-active-text: #15803d;
+  --journal-project-1: #9333ea;
+  --journal-project-2: #0891b2;
+  --journal-project-3: #d97706;
+  --journal-project-4: #16a34a;
+  --journal-project-5: #db2777;
+  --journal-project-6: #2563eb;
+  --journal-project-7: #ea580c;
+  --journal-project-8: #dc2626;
+}
+
+/* Coffee theme — warm light, matching Claude's cream/beige aesthetic */
+[data-theme="coffee"] {
+  --surface-0: #f5f1eb;
+  --surface-50: #eeebe5;
+  --surface-100: #e8e4dd;
+  --surface-200: #ddd9d1;
+  --surface-300: #d0cbc3;
+  --surface-400: #c3bdb4;
+  --border-color: rgba(120, 100, 80, 0.15);
+  --border-subtle-color: rgba(120, 100, 80, 0.08);
+  --text-primary: #1b1610;
+  --text-secondary: #756e66;
+  --text-tertiary: #9b9590;
+  --scrollbar-thumb: rgba(120, 100, 80, 0.18);
+  --scrollbar-thumb-hover: rgba(120, 100, 80, 0.3);
+  --danger-toggle-bg: rgba(120, 100, 80, 0.08);
+  --danger-toggle-active: rgba(220, 53, 69, 0.15);
+  --danger-toggle-glow: rgba(220, 53, 69, 0.18);
+  --danger-toggle-icon: #dc3545;
+  --claude-toggle-bg: rgba(120, 100, 80, 0.08);
+  --claude-toggle-active: rgba(217, 119, 87, 0.18);
+  --claude-toggle-glow: rgba(217, 119, 87, 0.22);
+  --heatmap-0: #ddd9d1;
+  --heatmap-1: rgba(94, 106, 210, 0.2);
+  --heatmap-2: rgba(94, 106, 210, 0.4);
+  --heatmap-3: rgba(94, 106, 210, 0.65);
+  --heatmap-4: rgba(94, 106, 210, 0.9);
+  --color-wellbeing-gentle: oklch(0.5 0.12 85);
+  --color-wellbeing-gentle-bg: oklch(0.85 0.04 85);
+  --color-wellbeing-gentle-border: oklch(0.7 0.08 85);
+  --color-wellbeing-strong: oklch(0.45 0.15 50);
+  --color-wellbeing-strong-bg: oklch(0.85 0.04 50);
+  --color-wellbeing-strong-border: oklch(0.7 0.08 50);
+  --journal-active-bg: rgba(22, 163, 74, 0.08);
+  --journal-active-border: rgba(22, 163, 74, 0.15);
+  --journal-active-dot: #16a34a;
+  --journal-active-text: #15803d;
+  --journal-project-1: #7e22ce;
+  --journal-project-2: #0e7490;
+  --journal-project-3: #b45309;
+  --journal-project-4: #15803d;
+  --journal-project-5: #be185d;
+  --journal-project-6: #1d4ed8;
+  --journal-project-7: #c2410c;
+  --journal-project-8: #b91c1c;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+button,
+[role="button"],
+a,
+label,
+select,
+summary,
+[onclick] {
+  cursor: pointer;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--surface-0);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s, color 0.2s;
+  /* Disable Chromium's CJK punctuation compression and auto-spacing.
+     These features cause text selection offsets when the primary font
+     (Geist Sans) falls back to a system CJK font — the compressed
+     glyph positions drift from the selection rectangles, making the
+     first character after CJK punctuation invisible when selected. */
+  text-spacing-trim: space-all;
+  text-autospace: no-autospace;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* xterm.js overrides */
+.xterm {
+  padding: 8px 12px;
+  background-color: var(--surface-0);
+}
+
+.xterm .xterm-viewport {
+  background-color: var(--surface-0) !important;
+}
+
+.xterm-viewport::-webkit-scrollbar {
+  width: 6px;
+}
+
+.xterm-viewport::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.xterm-viewport::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 3px;
+}
+
+/* ────────────────────────────────────────────────────────
+   Design System — Component Tokens
+   ──────────────────────────────────────────────────────── */
+
+/* Reusable floating card style for inset UI boxes */
+.floating-card {
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-0);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  overflow: hidden;
+}
+
+/* ── Sidebar items ── */
+
+.sidebar-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;           /* gap-2.5 */
+  padding: 0.375rem 0.625rem; /* py-1.5 px-2.5 */
+  border-radius: 0.5rem;   /* rounded-lg */
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  transition: color 150ms, background-color 150ms;
+  outline: none;
+  color: var(--text-secondary);
+}
+.sidebar-item:hover {
+  color: var(--text-primary);
+  background-color: var(--surface-100);
+}
+.sidebar-item[data-selected="true"] {
+  color: var(--text-primary);
+  background-color: var(--surface-200);
+  box-shadow: 0 0 0.5px rgba(0,0,0,0.12);
+}
+
+/* ── Buttons ── */
+
+/* Primary: filled accent background */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;           /* gap-1.5 */
+  height: 1.75rem;         /* h-7 */
+  padding: 0 1rem;         /* px-4 */
+  border-radius: 0.5rem;   /* rounded-lg */
+  font-size: 0.75rem;      /* text-xs */
+  font-weight: 500;
+  color: white;
+  background-color: var(--color-accent);
+  transition: background-color 150ms;
+}
+.btn-primary:hover {
+  background-color: color-mix(in oklch, var(--color-accent), transparent 10%);
+}
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Secondary: ghost with optional border */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 1.75rem;
+  padding: 0 0.75rem;      /* px-3 */
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background-color: transparent;
+  transition: color 150ms, background-color 150ms;
+}
+.btn-secondary:hover {
+  color: var(--text-primary);
+  background-color: var(--surface-200);
+}
+.btn-secondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Dialog footer buttons (Cancel / Confirm pattern) */
+.btn-dialog {
+  flex: 1;
+  padding: 0.625rem 0;     /* py-2.5 */
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 150ms, background-color 150ms;
+}
+.btn-dialog:hover {
+  background-color: var(--surface-100);
+}
+
+/* Icon button: three sizes sharing the same base */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 0.5rem; /* rounded-lg */
+  color: var(--text-tertiary);
+  transition: color 150ms, background-color 150ms;
+}
+.btn-icon:hover {
+  color: var(--text-primary);
+  background-color: var(--surface-200);
+}
+.btn-icon-xs {
+  padding: 2px;            /* p-0.5 */
+}
+.btn-icon-sm {
+  padding: 4px;            /* p-1 */
+}
+.btn-icon-md {
+  padding: 6px;            /* p-1.5 */
+}
+
+/* ── Form inputs ── */
+
+.input-field {
+  width: 100%;
+  height: 2rem;            /* h-8 */
+  padding: 0 0.75rem;      /* px-3 */
+  border-radius: 0.5rem;   /* rounded-lg */
+  background-color: var(--surface-100);
+  border: 1px solid var(--border-subtle-color);
+  font-size: 0.875rem;     /* text-sm */
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 150ms;
+}
+.input-field::placeholder {
+  color: var(--text-tertiary);
+}
+.input-field:focus {
+  border-color: var(--color-accent);
+}
+
+/* Compact input (inline rename, search) */
+.input-compact {
+  width: 100%;
+  height: 1.75rem;         /* h-7 */
+  padding: 0 0.75rem;
+  border-radius: 0.5rem;
+  background-color: var(--surface-100);
+  border: 1px solid var(--border-subtle-color);
+  font-size: 0.75rem;      /* text-xs */
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+.input-compact::placeholder {
+  color: var(--text-tertiary);
+}
+.input-compact:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+/* ── Badges ── */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;            /* gap-1 */
+  border-radius: 9999px;   /* rounded-full */
+  padding: 2px 6px;        /* py-0.5 px-1.5 */
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.badge-uppercase {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+}
+
+/* ── Pills ── */
+/* Small non-interactive chips used in session headers to surface live config
+   (model, reasoning effort, context window). Share shape with .badge but with
+   richer color tokens and an icon slot. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;              /* gap-1 */
+  height: 20px;
+  padding: 0 6px;        /* px-1.5 */
+  border-radius: 9999px; /* rounded-full */
+  background-color: var(--surface-100);
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 150ms, background-color 150ms;
+}
+.pill svg {
+  flex-shrink: 0;
+}
+.pill-muted {
+  color: var(--text-tertiary);
+}

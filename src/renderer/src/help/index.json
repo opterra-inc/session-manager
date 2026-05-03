@@ -1,0 +1,86 @@
+[
+  {
+    "id": "getting-started",
+    "title": "Getting Started",
+    "subtitle": "What is Clave and how to use it",
+    "keywords": ["intro", "overview", "first", "new", "welcome"]
+  },
+  {
+    "id": "sessions",
+    "title": "Sessions",
+    "subtitle": "Claude, terminal, dangerous, and remote session types",
+    "keywords": ["claude", "terminal", "dangerous", "create", "close", "kill", "remote", "agent"]
+  },
+  {
+    "id": "board",
+    "title": "Task Queue",
+    "subtitle": "Queue prompts and run them as Claude sessions",
+    "keywords": ["task", "queue", "prompt", "run", "batch"]
+  },
+  {
+    "id": "git",
+    "title": "Git Panel",
+    "subtitle": "Staging, committing, MagicSync, diffs, and Git Journey",
+    "keywords": ["git", "commit", "push", "pull", "diff", "stage", "journey", "magic", "sync"]
+  },
+  {
+    "id": "groups",
+    "title": "Session Groups",
+    "subtitle": "Groups, pinned configs, .clave files, and toolbar shortcuts",
+    "keywords": ["group", "pin", "pinned", "clave", "toolbar", "export", "color", "icon"]
+  },
+  {
+    "id": "files",
+    "title": "File Browser",
+    "subtitle": "Browse, preview, edit files, and quick search with Cmd+P",
+    "keywords": ["file", "browse", "tree", "preview", "palette", "markdown", "edit", "image"]
+  },
+  {
+    "id": "history",
+    "title": "History",
+    "subtitle": "Browse and search past Claude Code conversations",
+    "keywords": ["history", "past", "session", "conversation", "search", "chat"]
+  },
+  {
+    "id": "journal",
+    "title": "Daily Log",
+    "subtitle": "AI-generated daily summaries of your work by project",
+    "keywords": ["journal", "daily", "log", "summary", "ai", "project", "recap"]
+  },
+  {
+    "id": "work-tracker",
+    "title": "Work Tracker",
+    "subtitle": "Daily time tracking, streaks, and break reminders",
+    "keywords": ["work", "tracker", "time", "break", "streak", "weekly", "widget"]
+  },
+  {
+    "id": "usage",
+    "title": "Usage Analytics",
+    "subtitle": "Token usage, cost estimates, and activity patterns",
+    "keywords": ["usage", "token", "cost", "analytics", "model"]
+  },
+  {
+    "id": "inspector",
+    "title": "Context Inventory",
+    "subtitle": "See what Claude Code loads at session start and estimated token cost",
+    "keywords": ["inspector", "inventory", "context", "tokens", "skills", "plugins", "mcp", "claude.md", "memory", "hooks"]
+  },
+  {
+    "id": "shortcuts",
+    "title": "Keyboard Shortcuts",
+    "subtitle": "Full shortcut reference",
+    "keywords": ["keyboard", "shortcut", "hotkey", "key", "cmd"]
+  },
+  {
+    "id": "remote",
+    "title": "Remote Sessions",
+    "subtitle": "SSH locations, remote terminals, and agents",
+    "keywords": ["remote", "ssh", "location", "server", "agent", "sftp"]
+  },
+  {
+    "id": "settings",
+    "title": "Settings",
+    "subtitle": "Theme, profile, workspaces, locations, and templates",
+    "keywords": ["settings", "theme", "profile", "workspace", "template", "appearance", "icon"]
+  }
+]
