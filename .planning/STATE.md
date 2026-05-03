@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 4 Plan 01 complete -- Plan 02 pending
-last_updated: "2026-05-03T18:03:15.000Z"
-last_activity: 2026-05-03 -- Phase 4 Plan 01 complete (SCH-01 npm dependency audit)
+stopped_at: Phase 4 complete -- all plans done; Phase 5 pending
+last_updated: "2026-05-03T18:12:00.000Z"
+last_activity: 2026-05-03 -- Phase 4 Plan 02 complete (SCH-02 lifecycle script audit)
 progress:
   total_phases: 7
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 12
-  completed_plans: 9
-  percent: 75
+  completed_plans: 10
+  percent: 83
 ---
 
 # Project State
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-05-02)
 
 ## Current Position
 
-Phase: 4, Plan 01 complete, Plan 02 pending
-Plan: Phase 4 Plan 01 complete (SCH-01)
+Phase: 4 complete, Phase 5 pending
+Plan: Phase 4 Plan 02 complete (SCH-02)
 Status: Executing
-Last activity: 2026-05-03 -- Phase 4 Plan 01 complete (SCH-01 npm dependency audit)
+Last activity: 2026-05-03 -- Phase 4 Plan 02 complete (SCH-02 lifecycle script audit)
 
-Progress: [███████████████░░░░░] 75%
+Progress: [████████████████░░░░] 83%
 
 ## Performance Metrics
 
@@ -63,6 +63,7 @@ Progress: [███████████████░░░░░] 75%
 | Phase 03 P01 | 6min | 2 tasks | 2 files |
 | Phase 03 P02 | 6min | 2 tasks | 2 files |
 | Phase 04 P01 | 4min | 2 tasks | 2 files |
+| Phase 04 P02 | 5min | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -107,6 +108,9 @@ Recent decisions affecting current work:
 - [Phase 04 P01]: picomatch@2.3.1 RUNTIME rated LOW in context -- hardcoded glob patterns; renderer cannot control pattern; ReDoS not triggerable
 - [Phase 04 P01]: 10 dev-only vulnerabilities confirmed as NONE impact on shipped app -- build toolchain only
 - [Phase 04 P01]: node-pty@1.1.0, ssh2@1.17.0, ws@8.19.0, electron-updater@6.7.3, shiki@3.22.0 all confirmed CLEAN (no CVEs)
+- [Phase 04 P02]: 8/943 packages have lifecycle scripts (3 PROD, 5 DEV); zero preinstall scripts across entire tree; all 8 scripts are legitimate
+- [Phase 04 P02]: node-pty spawn-helper chmod assessed as APPROPRIATE -- minimum-necessary permission fix for documented upstream issue #850
+- [Phase 04 P02]: 1.5x multiplier not applicable to lifecycle scripts -- they run at install time on developer machine, not in shipped app
 
 ### Pending Todos
 
@@ -128,6 +132,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-05-03T18:03:15Z
-Stopped at: Phase 04 Plan 01 complete -- SCH-01 npm dependency audit done; Plan 02 pending
+Last session: 2026-05-03T18:12:00Z
+Stopped at: Phase 04 complete -- SCH-01 and SCH-02 both done; Phase 5 pending
 Resume file: None

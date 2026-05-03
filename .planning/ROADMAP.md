@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Foundation -- Sandbox & IPC Surface** - Establish severity baseline via sandbox state and enumerate all IPC channels by privilege tier
 - [x] **Phase 2: Critical RCE Vectors** - Trace every T1 handler end-to-end for code execution and command injection paths
 - [x] **Phase 3: Data Exposure & Network** - Audit network transport, credential storage, and auto-updater integrity
-- [ ] **Phase 4: Defense-in-Depth** - Assess CSP effectiveness, XSS chain viability, and supply chain hygiene
+- [x] **Phase 4: Defense-in-Depth** - Assess CSP effectiveness, XSS chain viability, and supply chain hygiene
 - [ ] **Phase 5: Build Pipeline** - Inspect Electron fuses, macOS entitlements, and build script integrity
 - [ ] **Phase 6: Differentiators** - Audit terminal injection, plugin trust model, and session data privacy
 - [ ] **Phase 7: Synthesis & Verdict** - Severity-rate all findings and produce the final safe/unsafe/conditional verdict
@@ -89,7 +89,7 @@ Plans:
 Plans:
 **Wave 1** *(both plans run in parallel -- zero file overlap)*
 - [x] 04-01-PLAN.md -- npm dependency audit with contextual vulnerability classification (SCH-01)
-- [ ] 04-02-PLAN.md -- Postinstall and lifecycle script supply chain audit (SCH-02)
+- [x] 04-02-PLAN.md -- Postinstall and lifecycle script supply chain audit (SCH-02)
 
 **Cross-cutting constraints:**
 - Severity rating applies 1.5x multiplier from Phase 1 framework where applicable
@@ -134,7 +134,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 | 1. Foundation -- Sandbox & IPC Surface | 2/2 | Complete | 2026-05-03 |
 | 2. Critical RCE Vectors | 4/4 | Complete | 2026-05-03 |
 | 3. Data Exposure & Network | 2/2 | Complete | 2026-05-03 |
-| 4. Defense-in-Depth | 1/2 | In progress | - |
+| 4. Defense-in-Depth | 2/2 | Complete | 2026-05-03 |
 | 5. Build Pipeline | 0/TBD | Not started | - |
 | 6. Differentiators | 0/TBD | Not started | - |
 | 7. Synthesis & Verdict | 0/TBD | Not started | - |
